@@ -1,83 +1,30 @@
 # HumanNatureAttunement
 
-Exploring the neurophysiology of human attunement to nature through
-multimodal coupling between sensory input (audio, video) and physiological
-output (EEG, ECG/HRV, respiration).
+**Does the body synchronize with nature?** People often describe feeling
+"attuned" to a natural setting — their breath and attention slipping into
+step with the swell of the sea or the motion of a landscape. This project
+asks whether that felt experience has a measurable neurophysiological
+signature: whether the slow rhythms of the body (breathing, heart-rate
+variability, cortical activity) *couple* to the rhythms of the sensory
+environment.
 
-The repository contains the **HNA Python toolbox** for multimodal coupling
-analysis, the data-processing scripts of the *Multisensory Synchronization
-as Mechanism of Nature Connectedness* project, and a preliminary results
-report from the pilot dataset (n=5, sea-coast field recordings on the
-coasts of Chile and Mallorca, Spain).
+To study it, we treat every modality — audio, video, EEG, ECG/HRV,
+respiration — as a 1-D signal and quantify the coupling between sensory
+**input** (a sea-coast soundscape or video) and physiological **output**,
+through four complementary families of coupling estimators (linear,
+oscillatory, information, complexity).
 
-## Repository layout
+This repository holds three things:
 
-```
-HumanNatureAttunement/
-├── src/HNA/                ← the HNA toolbox (importable as ``HNA``)
-│   ├── dsp.py              generic signal-processing primitives (filters, envelope, NaN, resample)
-│   ├── coupling/           four-family coupling subpackage
-│   │   ├── linear.py       windowed cross-correlation (time-domain Pearson alignment)
-│   │   ├── oscillatory.py  coherence + PLV/wPLI + PAC (Tort MI, Canolty MVL, comodulogram)
-│   │   ├── information.py  MI + effective MI + Granger + transfer-entropy stub
-│   │   ├── complexity.py   exponent / fluctuation / MSE matching + complexity_coupling
-│   │   └── _plots.py       shared plot helpers (alignment, coupling-over-time, coherence)
-│   ├── features/           modality-agnostic feature extraction (PSD, entropy, fractal, FOOOF)
-│   │   ├── psd.py / entropy.py / fractal.py / aperiodic.py
-│   │   └── windowed.py     generic windowed_channel_features iterator
-│   ├── modalities/         per-signal cleaners + extractors
-│   │   ├── audio.py        decompose_envelope into 12 bands
-│   │   ├── eeg.py          filter_eeg (multi-channel Butterworth)
-│   │   ├── respiration.py  clean_respiration (0.05-1 Hz BP + z-score)
-│   │   ├── ecg.py          ECG cleaning + R-peaks + windowed HRV + HRV<->audio resampling
-│   │   └── video/          spatial-scale x feature-family extractors
-│   │                        (whole_image, per_patch, per_pixel, modal/DMD,
-│   │                         spatial_fft, temporal_complexity, timestack,
-│   │                         pipeline.quantify_video)
-│   ├── surrogates.py       phase-shuffle / time-shift surrogates + generic test harness
-│   ├── stats.py            Fisher z, BH-FDR, Friedman+post-hoc, Rayleigh, slope tests, cluster permutation
-│   ├── viz/                plotting subpackage: style + sig helpers + forest/polar/spectrum/topomap helpers
-│   ├── utils.py            data loading, alignment, condition extraction
-│   └── README.md           toolbox guideline & module map
-│
-├── scripts/                ← thin CLI wrappers around the toolbox
-│   ├── preprocessing/      01_align_and_annotate, 02_compute_audio_envelopes,
-│   │                       03_merge_audio_into_tables, 04_cut_audio_by_conditions,
-│   │                       05_preprocess_ecg, _diagnose_triggers
-│   ├── features/           extract_eeg_features, extract_hrv_features
-│   ├── analysis/           compute_eeg_audio_{coherence,correlation,mutual_information},
-│   │                       compute_{hrv,resp}_audio_coupling, *_multi_envelope,
-│   │                       _check_*, _diagnose_*, _verify_hrv_alignment
-│   ├── stats/              run_{correlation,coherence,mi}_stats[_aggregated],
-│   │                       run_correlation_significance, run_glm_analysis,
-│   │                       run_gee_classification
-│   └── figures/
-│       ├── methods/        fig{1..7}_*  → reports/methods/figures/
-│       ├── preliminary/    A_*, B_*, …, F_*, plot_*, compare_*  → reports/preliminary_results/figures/
-│       └── video_v3/       framework, all_figures  → reports/video_v3/figures/
-│
-├── config/
-│   └── subjects.json       per-subject metadata: condition order, audio sync,
-│                           trigger threshold, trigger patches, status
-│
-├── notebooks/              live notebooks (preprocessing, EEG features, …) +
-│                           legacy/ (old prototypes kept for reference)
-│
-├── data/                   gitignored — see project_goal.md for layout
-│   └── processed/sub-XX/
-│       ├── tables/         merged_annotated_with_audio.csv, hrv_features_<COND>.csv,
-│       │                   coupling_<COND>.json, …
-│       ├── audio/          per-condition WAVs + envelope CSV
-│       └── ecg_processed/  cleaned ECG + R-peaks per condition
-│
-├── reports/                each report is self-contained (TeX + tracked figures)
-│   ├── methods/            methods.tex + figures/Methods*.{png,pdf}
-│   ├── preliminary_results/  report.tex + figures/Fig*.png + Fig_*.png + …
-│   └── video_v3/           video_v3.tex + figures/v3_*.png, framework.png
-│
-├── results/                intermediate stats CSVs (gitignored beyond curated subset)
-└── figures/                regenerable analysis-output figures (gitignored entirely)
-```
+- the **HNA Python toolbox** (`src/HNA/`) — a modality-agnostic library for
+  multimodal coupling, feature extraction, surrogate testing, and stats;
+- the **processing & analysis scripts** that run the pilot study end-to-end;
+- a **preliminary results report** from the pilot dataset (n = 5, sea-coast
+  field recordings on the coasts of Chile and Mallorca, Spain).
+
+It is the analysis home of the *Multisensory Synchronization as a Mechanism
+of Nature Connectedness* project, shared openly for collaborators and
+reproduction.
 
 ## What's in the toolbox
 
@@ -221,27 +168,12 @@ python scripts/figures/preliminary/nature_vs_rest.py         --subjects 2 3 4 5 
 
 ## Methods-suite figures
 
-Four standalone, paper-ready figures built on synthetic signals — they
-explain *what each coupling family detects* without depending on the
-pilot dataset. Useful as the methods section of a paper or as a
-teaching reference.
-
-```bash
-PYTHONPATH=src python scripts/figures/methods/fig1_coupling_families.py
-PYTHONPATH=src python scripts/figures/methods/fig2v2_sensitivity.py
-PYTHONPATH=src python scripts/figures/methods/fig3_coupling_cases.py
-PYTHONPATH=src python scripts/figures/methods/fig4_cases_with_psd.py
-PYTHONPATH=src python scripts/figures/methods/fig5_framework.py
-PYTHONPATH=src python scripts/figures/methods/fig6v2_worked_example.py
-PYTHONPATH=src python scripts/figures/methods/fig7_complexity_info_families.py
-```
-
-| Figure | Purpose |
-|---|---|
-| `reports/methods/figures/Methods1_coupling_families.{png,pdf}` | One synthetic audio-vs-respiration pair shown four ways — one canonical estimator from each family (xcorr, PLV, MI, fluctuation matching). All four panels fire on the same coupling. |
-| `reports/methods/figures/Methods2_sensitivity_matrix.{png,pdf}` | Heatmap of nine methods × six signal-pair types with known coupling structure. Column-normalized raw metric values; the diagonal pattern shows which method peaks on which kind of coupling. |
-| `reports/methods/figures/Methods3_coupling_cases.{png,pdf}` | Five coupling scenarios (linear, phase-only, PAC, nonlinear, complexity-matched) shown side-by-side with each method's response — demonstrates that no single metric is "best", and that different families pick up different structures. |
-| `reports/methods/figures/Methods4_cases_with_psd.{png,pdf}` | Same five cases as Fig 3 but with an extra Welch PSD + FOOOF aperiodic / peak panel per row. Surfaces the *spectral signature* of each coupling type — particularly informative for complexity matching, where the only similarity between signals is their 1/f exponent. |
+A set of standalone, paper-ready figures built on synthetic signals shows
+*what each coupling family detects*, independent of the pilot dataset —
+useful as a methods section or teaching reference. The generators live in
+[`scripts/figures/methods/`](scripts/figures/methods/) and write to
+[`reports/methods/figures/`](reports/methods/figures/); the first three are
+previewed in the visual tour above.
 
 ## Building the preliminary report
 
