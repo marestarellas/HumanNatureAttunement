@@ -1,30 +1,25 @@
 # HumanNatureAttunement
 
 **Does the body synchronize with nature?** People often describe feeling
-"attuned" to a natural setting — their breath and attention slipping into
-step with the swell of the sea or the motion of a landscape. This project
+"attuned" to natural elements, such as their breath getting sync with the swell of the sea or the motion of a landscape. This project
 asks whether that felt experience has a measurable neurophysiological
-signature: whether the slow rhythms of the body (breathing, heart-rate
+signature: whether the rhythms of the body (breathing, heart-rate
 variability, cortical activity) *couple* to the rhythms of the sensory
 environment.
 
-To study it, we treat every modality — audio, video, EEG, ECG/HRV,
-respiration — as a 1-D signal and quantify the coupling between sensory
+To study it, we treat every modality (audio, video, EEG, ECG/HRV,
+respiration) as a 1-D signal and quantify the coupling between sensory
 **input** (a sea-coast soundscape or video) and physiological **output**,
 through four complementary families of coupling estimators (linear,
 oscillatory, information, complexity).
 
 This repository holds three things:
 
-- the **HNA Python toolbox** (`src/HNA/`) — a modality-agnostic library for
+- the **HNA Python toolbox (beta)** (`src/HNA/`) — a modality-agnostic library for
   multimodal coupling, feature extraction, surrogate testing, and stats;
 - the **processing & analysis scripts** that run the pilot study end-to-end;
 - a **preliminary results report** from the pilot dataset (n = 5, sea-coast
   field recordings on the coasts of Chile and Mallorca, Spain).
-
-It is the analysis home of the *Multisensory Synchronization as a Mechanism
-of Nature Connectedness* project, shared openly for collaborators and
-reproduction.
 
 ## What's in the toolbox
 
