@@ -72,6 +72,8 @@ def butter_sos(cut: float | Sequence[float], fs: float, btype: str, order: int =
     Wn = np.atleast_1d(cut) / nyq
     if np.any(Wn <= 0) or np.any(Wn >= 1):
         raise ValueError(f"butter_sos: cutoff(s) {cut} Hz invalid for fs={fs} Hz.")
+    if Wn.size == 1:
+        Wn = float(Wn[0])   # recent scipy rejects 1-element arrays for low/highpass
     return butter(order, Wn, btype=btype, output="sos")
 
 

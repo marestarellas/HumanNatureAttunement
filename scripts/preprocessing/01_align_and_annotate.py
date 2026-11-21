@@ -11,6 +11,9 @@ For each subject:
 - Annotate condition labels (RS1/<C1>/<C2>/<C3>/RS2 starts and stops + AUDIO_SYNC)
 - Trim merged dataframe at the LAST AUDIO_SYNC pulse
 - Cut the raw audio WAV at the JSON sync time
+  (--sync-source hand  -> config "audio_sync", default, as in the BIAL report;
+   --sync-source refined -> config "audio_sync_refined", outputs default to
+   data/sync_refined/processed so the hand-sync outputs are never overwritten)
 
 Outputs (per subject):
   data/processed/sub-XX/tables/merged_annotated.csv
@@ -100,6 +103,7 @@ def process_subject(
     out_dir: Path,
     sampling_rate: int = DEFAULT_SAMPLING_RATE,
     overwrite: bool = False,
+    sync_source: str = "hand",
 ) -> bool:
     """Process one subject end-to-end. Returns True on success."""
     subj_key = _normalize_subj_key(subj)
@@ -173,6 +177,15 @@ def process_subject(
 
     # ---- Cut raw audio at JSON sync time ----
     audio_sync_value = cfg_entry.get("audio_sync")
+    if sync_source == "refined":
+        if cfg_entry.get("audio_sync_refined") is not None:
+            audio_sync_value = cfg_entry["audio_sync_refined"]
+            print(f"  Sync source: refined ({audio_sync_value} s; hand value was {cfg_entry.get('audio_sync')})")
+        else:
+            print(f"  Sync source: refined requested but none for {subj_key}; "
+                  f"falling back to hand value {audio_sync_value}")
+    else:
+        print(f"  Sync source: hand ({audio_sync_value})")
     if audio_sync_value is None:
         print("  No audio_sync in config; skipping audio cut.")
         return True
@@ -222,7 +235,14 @@ def parse_args():
     )
     p.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Path to subjects.json")
     p.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Raw data root")
-    p.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="Processed data root")
+    p.add_argument("--output-dir", type=Path, default=None,
+                   help="Processed data root. Default: data/processed (hand) or "
+                        "data/sync_refined/processed (refined), so a refined run never "
+                        "overwrites the hand-sync outputs.")
+    p.add_argument("--sync-source", choices=["hand", "refined"], default="hand",
+                   help="Which audio sync to use from config: 'hand' = audio_sync (default, "
+                        "as in the BIAL report); 'refined' = audio_sync_refined (falls back "
+                        "to audio_sync for subjects without one).")
     p.add_argument("--overwrite", action="store_true")
     p.add_argument(
         "--sampling-rate",
@@ -242,7 +262,11 @@ if __name__ == "__main__":
     else:
         keys = [k for k, v in cfg.items() if v.get("status") == "ready"]
 
+    if args.output_dir is None:
+        args.output_dir = (DEFAULT_OUT_DIR if args.sync_source == "hand"
+                           else DEFAULT_DATA_DIR / "sync_refined" / "processed")
     print(f"Subjects to process: {keys}")
+    print(f"Sync source: {args.sync_source}  ->  output: {args.output_dir}")
     n_ok = 0
     for k in keys:
         if k not in cfg:
@@ -255,6 +279,7 @@ if __name__ == "__main__":
             out_dir=args.output_dir,
             sampling_rate=args.sampling_rate,
             overwrite=args.overwrite,
+            sync_source=args.sync_source,
         )
         n_ok += int(ok)
     print(f"\nAll done. {n_ok}/{len(keys)} subjects processed successfully.")

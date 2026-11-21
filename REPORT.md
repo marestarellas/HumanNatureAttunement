@@ -216,6 +216,48 @@ right small-N readout (Fisher 1993).
 - `sub-05` had a spurious extra trigger: now patched in config
   (`remove_indices: [-5]`).
 
+### Audio sync refinement (Nov 2026)
+The hand-entered `audio_sync` (whole seconds) was re-estimated from the
+spoken "one, two, three" sync: each trigger press (rising edge on
+`condition_triggers`) is matched to the voicing onset of its word in the raw
+TASCAM audio, searching only within +-2 s of the hand alignment
+(`scripts/preprocessing/_refine_audio_sync.py`). The refined values are stored
+**alongside** the hand values as `audio_sync_refined` in `config/subjects.json`;
+nothing was overwritten.
+
+| Subject | hand | refined (s) | correction | word SD |
+|---|---|---|---|---|
+| sub-02 | 3:22 | 201.158 | -842 ms | 6 ms |
+| sub-03 | 0:41 | (none; hand value kept) | - | - |
+| sub-04 | 1:21 | 81.472 | +472 ms | 53 ms |
+| sub-05 | 4:33 | 273.142 | +142 ms | 37 ms |
+| sub-06 | 2:08 | 127.903 | -97 ms | 17 ms |
+
+sub-02's hand value was ~0.84 s off: it marks the spoken "three", but the 1-s
+trigger merge in `annotate_conditions` makes the pipeline anchor on the "two"
+press. Clips with clicks at the refined presses and the per-subject figure are
+in `results/audio_sync_refinement/`.
+
+Running with the refined sync (outputs kept separate from the hand-sync run):
+```bash
+python scripts/preprocessing/01_align_and_annotate.py --sync-source refined   # -> data/sync_refined/processed
+python scripts/run_sync_refined_pipeline.py                                   # full chain -> results/sync_refined/
+```
+Default behaviour (`--sync-source hand`, `data/processed`, `results/`) is
+unchanged.
+
+Effect on the BIAL preliminary report (`results/audio_sync_refinement/claims_comparison.csv`;
+the hand-sync rerun reproduces the report, sub-03 is identical across runs):
+- **Respiration / cardiac claims hold.** Nature vs rest: resp PLV p=.027 -> .027,
+  wPLI .0067 -> .013, MeanNN xcorr .037 -> .040, HR coherence .0034 -> .0034;
+  HR coherence Friedman .022 unchanged; AUD PLV build-up +0.12 unchanged.
+  AUD phase clustering becomes significant (R=.73, p=.060 -> R=.80, p=.032).
+  Only the resp wPLI VIZ-vs-AUD trend weakens (p=.0625 -> .125).
+- **EEG-audio band-matched claims do not hold.** Alpha PLV AUD>VIZ p=5e-9 -> .68,
+  alpha correlation AUD>VIZ flips sign, low-beta PLV MULTI>VIZ p=1.8e-5 -> .94.
+  Zero-lag EEG-band coupling is not robust to the ~0.1-0.8 s sync uncertainty;
+  that section needs a lag-tolerant metric or should be dropped.
+
 ---
 
 ## 5. Toolbox (`src/HNA/`)
