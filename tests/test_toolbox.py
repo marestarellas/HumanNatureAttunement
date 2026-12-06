@@ -115,3 +115,50 @@ def test_welch_band_powers_peaks_in_alpha():
     p = welch_band_powers(x, fs=fs)
     abs_p = {k: v for k, v in p.items() if k.endswith("_abs")}
     assert max(abs_p, key=abs_p.get) == "alpha_abs"
+
+
+def test_sea_fp_and_wind_speed_are_inverse():
+    from HNA.generation.sea import U10_to_fp, fp_to_U10
+
+    for fp in (0.08, 0.2, 0.5):
+        assert U10_to_fp(fp_to_U10(fp)) == pytest.approx(fp)
+
+
+def test_sea_ocean_is_reproducible_by_seed():
+    from HNA.generation.sea import FFTOcean
+
+    a = FFTOcean(N=64, L=200.0, U10=6.0, seed=3).state_at(1.5).h
+    b = FFTOcean(N=64, L=200.0, U10=6.0, seed=3).state_at(1.5).h
+    c = FFTOcean(N=64, L=200.0, U10=6.0, seed=4).state_at(1.5).h
+    assert np.array_equal(a, b)
+    assert not np.allclose(a, c)
+
+
+def test_sea_slower_wind_gives_faster_waves():
+    # The height spectrum at a point peaks higher in frequency for a
+    # higher requested f_p (lower wind speed).
+    from scipy.signal import welch
+    from HNA.generation.sea import FFTOcean, fp_to_U10
+
+    fs = 8.0
+    t = np.arange(0, 120, 1 / fs)
+    peaks = []
+    for fp in (0.12, 0.4):
+        oc = FFTOcean(N=64, L=200.0, U10=fp_to_U10(fp), seed=1)
+        h = np.array([oc.state_at(tt).h[::8, ::8].ravel() for tt in t])
+        f, p = welch(h, fs=fs, nperseg=int(fs * 40), axis=0)
+        peaks.append(f[1:][np.argmax(p.mean(1)[1:])])
+    assert peaks[1] > 2 * peaks[0]
+
+
+@pytest.mark.skipif(importlib.util.find_spec("cv2") is None, reason="needs opencv")
+def test_sea_renders_and_reads_back(tmp_path):
+    from HNA.generation.sea import synthesise
+    from HNA.modalities.video import quantify_video
+
+    res = synthesise(str(tmp_path / "clip.mp4"), f_p_hz=0.3, duration_s=6, fps=10,
+                     resolution=(96, 54), grid_N=32, progress=False)
+    feats = quantify_video(res.out_mp4, target_long=96, include_flow=False,
+                           include_modal=False, include_complexity=False)
+    assert feats.timestack is not None
+    assert np.isfinite(feats.timestack.dominant_freq_hz)
