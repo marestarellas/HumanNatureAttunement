@@ -21,9 +21,10 @@ This repository holds the toolbox side of the project:
 - the **video-module report** (`reports/video_v3/`).
 
 The pilot study (n = 5, sea-coast field recordings on the coasts of Chile
-and Mallorca, Spain) has its analyses in the `pilot` branch, which becomes
-its own repository. It installs a pinned release of this toolbox, so work
-on the toolbox leaves the pilot results reproducible.
+and Mallorca, Spain) has its analyses in
+[marestarellas/sea-project-pilot](https://github.com/marestarellas/sea-project-pilot).
+It installs a pinned release of this toolbox, so work on the toolbox leaves
+the pilot results reproducible.
 
 ## What's in the toolbox
 
