@@ -208,6 +208,9 @@ def main() -> None:
     ap.add_argument("--from-step", type=int, default=1, help="Resume from this step number")
     ap.add_argument("--keep-uncut", action="store_true",
                     help="Keep merged_annotated.csv (~300 MB per subject; only step 01 reads it)")
+    ap.add_argument("--slim-mb", type=float, default=0,
+                    help="After the manifest is written, delete output files larger than this "
+                         "many MB (their sha1 stays in manifest.json). 0 keeps everything.")
     ap.add_argument("--list", action="store_true", help="Print the steps and exit")
     args = ap.parse_args()
 
@@ -247,7 +250,22 @@ def main() -> None:
                 p.unlink()
 
     print(f"manifest -> {write_manifest(out, args)}")
+    if args.slim_mb > 0:
+        slim(out, args.slim_mb)
     print(f"done -> {out}")
+
+
+def slim(out: Path, limit_mb: float) -> None:
+    """Delete outputs above limit_mb that the manifest records."""
+    files = json.loads((out / "manifest.json").read_text())["files"]
+    freed = 0
+    for rel, info in files.items():
+        if info["bytes"] > limit_mb * 1e6:
+            p = out / rel
+            if p.exists():
+                freed += info["bytes"]
+                p.unlink()
+    print(f"slimmed: freed {freed / 1e9:.2f} GB (hashes kept in manifest.json)")
 
 
 if __name__ == "__main__":

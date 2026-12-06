@@ -14,6 +14,10 @@ Typical uses
   # one subfolder
   python scripts/compare_pilot_outputs.py A/data/processed B/data/processed
 
+When A holds a manifest.json written by reproduce_pilot.py, files listed
+there but deleted from A (large intermediate tables, to save disk) are
+checked against their recorded sha1.
+
 Exit code 0 when every data file matches, 1 otherwise. --report writes the
 table as CSV.
 """
@@ -134,12 +138,22 @@ def main() -> int:
     args = ap.parse_args()
 
     fa, fb = files_under(args.a), files_under(args.b)
-    names = sorted(fa) if args.only_in_a else sorted(set(fa) | set(fb))
+    # A run folder slimmed down after the run keeps the sha1 of its deleted
+    # large files in manifest.json; those files are checked by hash.
+    man_path = args.a / "manifest.json"
+    man = json.loads(man_path.read_text())["files"] if man_path.exists() else {}
+    in_a = set(fa) | set(man)
+    names = sorted(in_a) if args.only_in_a else sorted(in_a | set(fb))
     rows = []
     for name in names:
         pa, pb = fa.get(name), fb.get(name)
         ext = Path(name).suffix.lower()
         kind = "data" if ext in DATA_EXT else "other"
+        if pa is None and name in man and pb is not None:
+            same = sha1(pb) == man[name]["sha1"]
+            rows.append((name, kind, same, "identical bytes (A manifest hash)" if same
+                         else "differs from the A manifest hash (A file not kept)"))
+            continue
         if pa is None or pb is None:
             rows.append((name, kind, False, "missing in " + ("A" if pa is None else "B")))
             continue
