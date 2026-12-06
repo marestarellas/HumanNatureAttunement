@@ -226,7 +226,7 @@ def plot(by_cond, conditions, metric, output_dir: Path,
         for med in bp["medians"]:
             med.set_color("#222222"); med.set_linewidth(1.2)
         for k, slopes in enumerate(box_data):
-            ax_slopes.scatter(np.full_like(slopes, positions[k]) + np.random.uniform(-0.07, 0.07, len(slopes)),
+            ax_slopes.scatter(np.full_like(slopes, positions[k]) + np.random.default_rng(k).uniform(-0.07, 0.07, len(slopes)),
                               slopes, color=box_colors[k], s=28,
                               edgecolor="white", linewidth=0.6, alpha=0.9, zorder=3)
         ax_slopes.axhline(0, color="#888888", lw=0.9, ls="--")

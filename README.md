@@ -61,7 +61,7 @@ uv run python scripts/compare_pilot_outputs.py <reference_run> data/repro/my_run
 ```
 
 `reproduce_pilot.py` runs the 40 steps from raw recordings to report
-tables and figures (about 1.5 hours and 6 GB for five subjects) into the
+tables and figures (about one hour and 6 GB for five subjects) into the
 `--out` folder, and leaves `data/processed`, `results/` and `reports/`
 untouched. It fixes `PYTHONHASHSEED`, so two runs of the same code give
 identical data files. `--raw-dir` points to recordings stored elsewhere,

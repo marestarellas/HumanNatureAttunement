@@ -257,7 +257,8 @@ def plot_violin_comparison(coupling_data, metric, output_file, hrv_feature, stat
     sns.violinplot(data=df, x='condition', y='value', order=conditions,
                   palette=palette, ax=ax, inner='box', cut=0)
     
-    # Overlay individual points
+    # Overlay individual points (seaborn jitters with numpy's global RNG)
+    np.random.seed(0)
     sns.stripplot(data=df, x='condition', y='value', order=conditions,
                  color='black', alpha=0.5, size=6, ax=ax)
     
