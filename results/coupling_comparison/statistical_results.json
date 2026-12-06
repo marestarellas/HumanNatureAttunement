@@ -24,7 +24,7 @@
   {
     "metric": "coh_band_avg",
     "friedman_stat": 3.6000000000000014,
-    "friedman_p": 0.1652988882215864,
+    "friedman_p": 0.16529888822158642,
     "posthoc": [
       {
         "pair": "VIZ_vs_AUD",
@@ -68,7 +68,7 @@
   {
     "metric": "wpli",
     "friedman_stat": 3.6000000000000014,
-    "friedman_p": 0.1652988882215864,
+    "friedman_p": 0.16529888822158642,
     "posthoc": [
       {
         "pair": "VIZ_vs_AUD",
