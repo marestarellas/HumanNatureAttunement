@@ -138,6 +138,9 @@ def build_steps(raw: Path, out: Path, subs2: list[str], sync: str):
           "--out", F / "eeg_audio_wpli_3cond"]),
         ("cross_modal_coupling", fp + "cross_modal_coupling.py",
          ["--subjects", *subs1, "--conditions", *CONDS3, "--data-dir", D, "--results-dir", R,
+          # PLV is computed on instantaneous heart rate since the May 8 HRV
+          # rework; the HRV_RMSSD files hold only the slow metrics.
+          "--hrv-feature", "hr_instantaneous",
           "--figures-dir", F, "--cross-modal-dir", R / "cross_modal"]),
         ("resting_state_features", fp + "plot_resting_state_features.py",
          ["--subjects", *subs1, "--data-dir", D, "--output-dir", F / "resting_state",

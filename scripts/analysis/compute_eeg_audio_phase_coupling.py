@@ -106,6 +106,11 @@ def process_subject_condition(subject_id: int, condition: str,
                 eeg_raw = seg[ch].to_numpy(float)
                 if not np.all(np.isfinite(eeg_raw)):
                     continue
+                # Dead channels (constant signal, e.g. five sub-02 channels
+                # with std 1.5e-11) are skipped in every band. The check after
+                # filtering alone let them through in delta on some scipy builds.
+                if eeg_raw.std() < 1e-6:
+                    continue
                 eeg = _bandpass_eeg(eeg_raw, EEG_SR, lowcut, highcut)
                 if eeg.std() < 1e-10:
                     continue

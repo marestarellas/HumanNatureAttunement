@@ -10,7 +10,7 @@ multi-modal state, or are the channels independent?
 
 Pulls three coupling metrics per (subject, condition):
   - Resp <-> audio swell PLV  (from coupling_<COND>.json)
-  - HRV (RMSSD) <-> audio swell PLV  (from hrv_audio_coupling_<COND>_HRV_RMSSD.json)
+  - Heart rate <-> audio swell PLV  (from hrv_audio_coupling_<COND>_hr_instantaneous.json)
   - EEG alpha <-> audio band-correlation, channel-averaged
     (from results/audio_eeg_correlation/audio_eeg_correlation_results.csv)
 
@@ -57,7 +57,7 @@ def _load_resp_audio_plv(data_dir: Path, subj: int, cond: str):
         return _plv_scalar(json.load(f))
 
 
-def _load_hrv_audio_plv(data_dir: Path, subj: int, cond: str, hrv_feature="HRV_RMSSD"):
+def _load_hrv_audio_plv(data_dir: Path, subj: int, cond: str, hrv_feature="hr_instantaneous"):
     p = (data_dir / "processed" / f"sub-{subj:02d}" / "tables"
          / f"hrv_audio_coupling_{cond}_{hrv_feature}.json")
     if not p.exists():
@@ -171,7 +171,7 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--subjects", type=int, nargs="+", default=[2, 3, 4, 5, 6])
     p.add_argument("--conditions", nargs="+", default=["VIZ", "AUD", "MULTI"])
-    p.add_argument("--hrv-feature", default="HRV_RMSSD")
+    p.add_argument("--hrv-feature", default="hr_instantaneous")
     p.add_argument("--eeg-band", default="alpha")
     p.add_argument("--data-dir", type=Path, default=ROOT / "data")
     p.add_argument("--results-dir", type=Path, default=ROOT / "results")
