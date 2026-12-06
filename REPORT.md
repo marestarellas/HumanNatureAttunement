@@ -1,6 +1,6 @@
 # Human-Nature Attunement (HNA) — Project Status
 
-**Branch:** `pilot` (package `hna_pilot`, HNA toolbox pinned at `v0.2.0`)
+**Repository:** [marestarellas/sea-project-pilot](https://github.com/marestarellas/sea-project-pilot) (package `hna_pilot`, HNA toolbox pinned at `v0.2.0`)
 **Pilot dataset:** `data/processed/sub-{02..06}/`
 **Goal:** Quantify how respiration, cardiac, and cortical rhythms entrain
 to the temporal structure of nature sounds (sea waves), using a multimodal

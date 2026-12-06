@@ -46,6 +46,8 @@ data/                   recordings and processed tables (gitignored)
 ## Installation
 
 ```bash
+git clone https://github.com/marestarellas/sea-project-pilot.git
+cd sea-project-pilot
 uv sync                 # Python 3.12, toolbox v0.2.0 and the exact package versions in uv.lock
 uv run pytest           # fast checks of the pilot package and config
 ```

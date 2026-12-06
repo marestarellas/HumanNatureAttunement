@@ -52,8 +52,9 @@ environment synced from its `uv.lock`. Steps 1 to 6 ran at commit
 `7c64087` and steps 7 to 40 at commit `96087da`. The code of steps 1 to 6
 is identical at the two commits. The manifest lists 708 output files.
 
-**Run B, this package.** A fresh clone of the `pilot` branch (commit
-`71c9df5`), `uv sync --locked`, then all 40 steps in one invocation from
+**Run B, this package.** A fresh clone of the `pilot` branch of the toolbox
+repository (commit `71c9df5`, also in this repository's history),
+`uv sync --locked`, then all 40 steps in one invocation from
 the same raw recordings, with `--slim-mb 50`.
 
 **Result.** Run B equals Run A in every data file. All 268 CSV, JSON and
