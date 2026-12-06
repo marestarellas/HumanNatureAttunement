@@ -45,7 +45,6 @@ import matplotlib.pyplot as plt
 
 # ---------- Repo-relative paths ----------
 ROOT = Path(__file__).resolve().parents[2]        # .../HumanNatureAttunement
-sys.path.insert(0, str(ROOT / "src"))
 PROCESSED = ROOT / "data" / "processed"
 
 from HNA.dsp import (

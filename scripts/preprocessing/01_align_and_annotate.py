@@ -32,15 +32,8 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 
-from HNA.utils import (
-    align_by_first_triggers,
-    annotate_conditions,
-    find_last_high_indices,
-    get_sync_seconds_for_subject,  # noqa: F401  (kept for reference)
-    load_audio_for_subject,
-    load_data,
-    parse_mmss,
-)
+from hna_pilot.triggers import align_by_first_triggers, annotate_conditions, find_last_high_indices
+from hna_pilot.io import get_sync_seconds_for_subject, load_audio_for_subject, load_data, parse_mmss
 
 
 # ---------- Repo-relative paths ----------

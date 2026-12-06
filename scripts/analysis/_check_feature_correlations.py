@@ -19,7 +19,6 @@ import seaborn as sns
 from pathlib import Path
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 
 def load_subject_data(subject_id, condition, data_dir):

@@ -38,9 +38,8 @@ import pandas as pd
 from scipy.signal import butter, sosfiltfilt
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
 
-from HNA.utils import extract_condition_data
+from hna_pilot.conditions import extract_condition_data
 from HNA.coupling import plv_phase_sync, wpli_phase_sync
 
 

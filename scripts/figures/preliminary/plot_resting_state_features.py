@@ -27,8 +27,8 @@ warnings.filterwarnings('ignore')
 
 # Use the toolbox's paper-ready style + canonical condition palette.
 _REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(_REPO / "src"))
-from HNA.viz import use_paper_style, CONDITION_COLORS, save_figure, sig_stars
+from HNA.viz import use_paper_style, save_figure, sig_stars
+from hna_pilot.conditions import CONDITION_COLORS
 
 use_paper_style()
 COLORS = CONDITION_COLORS

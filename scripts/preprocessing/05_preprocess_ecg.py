@@ -22,7 +22,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # HNA toolbox: ECG cleaning + R-peak detection lives in modalities.ecg
-from HNA.utils import extract_condition_data
+from hna_pilot.conditions import extract_condition_data
 from HNA.modalities.ecg import preprocess_ecg_segment
 
 # Paths

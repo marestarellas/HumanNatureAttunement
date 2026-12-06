@@ -13,12 +13,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from HNA.utils import (  # noqa: E402
-    load_data,
-    align_by_first_triggers,
-    find_last_high_indices,
-)
+from hna_pilot.io import load_data  # noqa: E402
+from hna_pilot.triggers import align_by_first_triggers, find_last_high_indices  # noqa: E402
 
 
 def investigate(subj: str, data_dir: Path, sampling_rate: int = 256, plot_path: Path | None = None):

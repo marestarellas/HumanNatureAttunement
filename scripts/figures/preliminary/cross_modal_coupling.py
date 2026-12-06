@@ -35,10 +35,10 @@ import matplotlib.pyplot as plt
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 from HNA.viz import (
-    use_paper_style, CONDITION_COLORS, save_figure, fmt_p,
+    use_paper_style, save_figure, fmt_p,
 )
+from hna_pilot.conditions import CONDITION_COLORS
 
 
 def _plv_scalar(d: dict) -> float:

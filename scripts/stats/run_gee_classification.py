@@ -27,7 +27,6 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 import statsmodels.api as sm
 from statsmodels.genmod.generalized_estimating_equations import GEE

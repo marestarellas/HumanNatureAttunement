@@ -44,10 +44,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 from HNA.viz import (
-    use_paper_style, CONDITION_COLORS, save_figure, fmt_p, sig_stars,
+    use_paper_style, save_figure, fmt_p, sig_stars,
 )
+from hna_pilot.conditions import CONDITION_COLORS
 
 
 def rayleigh_test(angles: np.ndarray):

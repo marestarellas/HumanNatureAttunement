@@ -15,7 +15,6 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 
 # Import the shared layout
 sys.path.insert(0, str(Path(__file__).parent))

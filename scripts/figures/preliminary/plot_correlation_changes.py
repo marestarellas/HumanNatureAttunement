@@ -110,9 +110,8 @@ def plot_violin_comparison(df, metric, condition1, condition2, output_dir, stats
     # Toolbox style + canonical colors.
     import sys as _sys
     _REPO = Path(__file__).resolve().parents[3]
-    if str(_REPO / "src") not in _sys.path:
-        _sys.path.insert(0, str(_REPO / "src"))
-    from HNA.viz import use_paper_style, CONDITION_COLORS, save_figure, sig_stars
+    from HNA.viz import use_paper_style, save_figure, sig_stars
+    from hna_pilot.conditions import CONDITION_COLORS
     use_paper_style()
 
     # Use raw correlation metric for visualization (z-transform happens in stats).

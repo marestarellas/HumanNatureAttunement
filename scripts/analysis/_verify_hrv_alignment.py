@@ -21,8 +21,7 @@ import matplotlib.pyplot as plt
 from scipy.interpolate import interp1d
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
-from HNA.utils import get_condition_segments
+from hna_pilot.conditions import get_condition_segments
 from HNA.viz import use_paper_style, save_figure
 
 

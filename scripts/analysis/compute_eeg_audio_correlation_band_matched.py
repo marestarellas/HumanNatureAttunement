@@ -41,9 +41,8 @@ from scipy.signal import butter, sosfiltfilt, correlate
 from scipy.stats import pearsonr
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
 
-from HNA.utils import extract_condition_data
+from hna_pilot.conditions import extract_condition_data
 
 
 # Mapping EEG band -> the audio envelope column that was prefiltered to the same band.

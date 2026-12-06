@@ -30,10 +30,9 @@ from scipy import signal as sps
 from scipy.interpolate import interp1d
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 
 from HNA.dsp import bandpass, lowpass, interpolate_nan
-from HNA.utils import extract_condition_data
+from hna_pilot.conditions import extract_condition_data
 from HNA.viz import (
     use_paper_style, MODALITY_COLORS, save_figure, _figsize,
 )

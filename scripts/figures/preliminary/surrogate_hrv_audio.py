@@ -38,9 +38,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 from HNA.viz import use_paper_style, save_figure
-from HNA.utils import get_condition_segments
+from hna_pilot.conditions import get_condition_segments
 from HNA.modalities.ecg import instantaneous_hr_signal
 from HNA.surrogates import surrogate_test
 from HNA.coupling import (

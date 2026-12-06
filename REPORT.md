@@ -1,6 +1,6 @@
 # Human-Nature Attunement (HNA) — Project Status
 
-**Branch:** `claude/jolly-pare-81ab43`
+**Branch:** `pilot` (package `hna_pilot`, HNA toolbox pinned at `v0.2.0`)
 **Pilot dataset:** `data/processed/sub-{02..06}/`
 **Goal:** Quantify how respiration, cardiac, and cortical rhythms entrain
 to the temporal structure of nature sounds (sea waves), using a multimodal
@@ -260,32 +260,23 @@ the hand-sync rerun reproduces the report, sub-03 is identical across runs):
 
 ---
 
-## 5. Toolbox (`src/HNA/`)
+## 5. Toolbox and pilot package
 
-See `src/HNA/README.md` for full guidelines. Summary:
+The coupling, feature, surrogate, stats and plotting code comes from the
+HNA toolbox, installed from its git tag `v0.2.0` (see `pyproject.toml` and
+`uv.lock`). The code specific to this study lives in `src/hna_pilot/`:
 
 ```
-HNA/
-├── dsp.py           Generic signal-processing primitives.
-├── coupling/        Four-family subpackage: linear / oscillatory /
-│                    information / complexity. Re-exports the full
-│                    public API at `from HNA.coupling import *`.
-├── features/        Modality-agnostic features: PSD, entropy, fractal,
-│                    FOOOF aperiodic + windowed channel iterator.
-├── modalities/      Cleaners only (audio, eeg, respiration, ecg).
-├── surrogates.py    Phase-shuffle / time-shift surrogates + harness.
-├── stats.py         Fisher z, BH-FDR, Friedman+post-hoc, Rayleigh,
-│                    slope tests, cluster-based permutation testing.
-├── viz/             Paper-ready style + sig helpers + reusable
-│                    plotting helpers (forest, polar, spectrum, topomap).
-└── utils.py         Dataset I/O + alignment + condition-segment extraction.
+hna_pilot/
+├── io.py          loaders for the recorder's per-channel CSVs and the TASCAM audio
+├── triggers.py    trigger alignment and RS1 / conditions / RS2 annotation
+└── conditions.py  condition palette and order, condition segment extraction
 ```
 
-Reusability: every module under `coupling/`, `features/`, `stats.py`,
-`surrogates.py`, and `viz/` is modality-agnostic and meant to be reused
-on any pair of 1-D physiological signals. Adding new modalities
-(video features, EDA, ...) is a matter of adding a sibling cleaner
-inside `modalities/`.
+These functions were `HNA.utils` and `HNA.viz.CONDITION_COLORS` /
+`CONDITION_ORDER` in toolbox v0.1.0 (tag `pilot-v1.0`), moved without
+changes. `REPRODUCIBILITY.md` records the check that the outputs are
+identical before and after the move.
 
 ---
 
@@ -326,43 +317,9 @@ inside `modalities/`.
 ## 7. How to reproduce the report from scratch
 
 ```bash
-DATA="/path/to/data"
-PYTHONPATH=src
-
-# Stage 0 — preprocessing
-python scripts/preprocessing/01_align_and_annotate.py --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/preprocessing/02_compute_audio_envelopes.py --subjects 02 03 04 05 06 --processed-dir "$DATA/processed" --overwrite
-python scripts/preprocessing/03_merge_audio_into_tables.py --subjects 02 03 04 05 06 --savepath "$DATA/processed" --overwrite
-python scripts/preprocessing/04_cut_audio_by_conditions.py --subjects 2 3 4 5 6 --data-dir "$DATA"
-python scripts/preprocessing/05_preprocess_ecg.py --subjects 2 3 4 5 6 --data-dir "$DATA" --overwrite
-
-# Stage 1 — features
-python scripts/features/extract_eeg_features.py --subjects 02 03 04 05 06 --data-dir "$DATA"
-python scripts/features/extract_hrv_features.py --subjects 2 3 4 5 6 --data-dir "$DATA" --overwrite
-
-# Stage 2 — coupling
-python scripts/analysis/compute_resp_audio_coupling.py --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/analysis/compute_resp_audio_multi_envelope.py --subjects 2 3 4 5 6 --data-dir "$DATA"
-python scripts/analysis/compute_hrv_audio_coupling.py --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/analysis/compute_eeg_audio_correlation.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI RS1 RS2 --data-dir "$DATA"
-
-# Stage 3 — stats
-for c1c2 in "VIZ AUD" "VIZ MULTI" "AUD MULTI"; do
-  python scripts/stats/run_correlation_stats.py --metric correlation_direct --condition1 $c1c2
-done
-
-# Stage 4 — figures
-python scripts/figures/preliminary/A_spectrum_overlay.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --data-dir "$DATA"
-python scripts/figures/preliminary/B_surrogate_significance.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --n-surrogates 200 --data-dir "$DATA"
-for m in wpli plv coh xcorr; do
-  python scripts/figures/preliminary/C_time_resolved_coupling.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --metric $m --data-dir "$DATA"
-done
-python scripts/figures/preliminary/D_cross_modal_coupling.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --data-dir "$DATA"
-python scripts/figures/preliminary/E_phase_polar.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --data-dir "$DATA"
-python scripts/figures/preliminary/F_multi_envelope_heatmap.py
-python scripts/figures/compare_coupling_conditions.py --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --data-dir "$DATA"
-python scripts/figures/plot_resting_state_features.py --subjects 2 3 4 5 6 --data-dir "$DATA"
-for c1c2 in "VIZ AUD" "VIZ MULTI" "AUD MULTI"; do
-  python scripts/figures/plot_correlation_changes.py --metric correlation_direct --condition1 $c1c2
-done
+uv sync
+uv run python scripts/reproduce_pilot.py --out data/repro/my_run      # all 40 steps, raw -> report tables
+uv run python scripts/compare_pilot_outputs.py <reference_run> data/repro/my_run
 ```
+
+`scripts/reproduce_pilot.py --list` prints every step with its script.

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from types import SimpleNamespace
 
 # HNA utils
-from HNA.utils import get_condition_segments
+from hna_pilot.conditions import get_condition_segments
 from HNA.coupling import (
     windowed_xcorr, band_coherence_windowed, band_coherence,
     plv_phase_sync, windowed_plv,

@@ -30,9 +30,8 @@ import pandas as pd
 from sklearn.feature_selection import mutual_info_regression
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
 
-from HNA.utils import extract_condition_data
+from hna_pilot.conditions import extract_condition_data
 from HNA.dsp import interpolate_nan
 from HNA.coupling import (
     windowed_xcorr, band_coherence_windowed,

@@ -34,9 +34,8 @@ import matplotlib.pyplot as plt
 from scipy import stats as sps
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 from HNA.viz import use_paper_style, save_figure, sig_stars
-from HNA.utils import get_condition_segments
+from hna_pilot.conditions import get_condition_segments
 from HNA.coupling import (
     windowed_xcorr, band_coherence_windowed,
     plv_phase_sync, windowed_plv,

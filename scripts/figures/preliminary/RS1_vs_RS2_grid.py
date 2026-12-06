@@ -25,8 +25,8 @@ import warnings
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
-from HNA.viz import use_paper_style, CONDITION_COLORS, save_figure, sig_stars
+from HNA.viz import use_paper_style, save_figure, sig_stars
+from hna_pilot.conditions import CONDITION_COLORS
 
 
 BANDS = [

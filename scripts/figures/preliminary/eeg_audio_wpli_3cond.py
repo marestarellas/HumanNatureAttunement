@@ -12,7 +12,6 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 
 sys.path.insert(0, str(Path(__file__).parent))
 from eeg_audio_correlation_3cond import plot_grid, CONDITIONS  # noqa: E402

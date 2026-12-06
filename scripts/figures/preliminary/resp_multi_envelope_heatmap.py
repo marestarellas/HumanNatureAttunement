@@ -24,7 +24,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
 from HNA.viz import use_paper_style, save_figure
 
 
