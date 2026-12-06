@@ -151,8 +151,9 @@ def load_eeg_data(subject_id, condition, data_dir):
                     'sequence', 'battery', 'flags', 'eeg_triggers',
                     'env_broad', 'env_swell_0p2', 'env_swell_0p3', 'env_swell_0p1', 'env_splash_1_5']
     
-    eeg_channels = [col for col in df_condition.columns 
-                   if col.startswith('EEG-ch') or (col not in exclude_cols and col not in df_condition.columns[:10])]
+    # Only the 32 EEG channels. The merged table also holds env_* audio
+    # envelope bands, which the old exclusion list let through as channels.
+    eeg_channels = [col for col in df_condition.columns if col.startswith('EEG-ch')]
     
     if len(eeg_channels) == 0:
         raise ValueError(f"No EEG channels found for subject {subject_id}")

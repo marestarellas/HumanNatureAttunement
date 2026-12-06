@@ -33,35 +33,45 @@ from scipy.stats import pearsonr
 import warnings
 warnings.filterwarnings('ignore')
 
-# Repo root + HNA toolbox on path
-_ROOT = Path(__file__).resolve().parents[2]
-if str(_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(_ROOT / "src"))
-from HNA.dsp import (
-    bandpass as _bandpass,
-    hilbert_envelope as _hilbert_envelope,
-    resample_to as _resample_to,
-)
+from math import gcd
+from scipy.signal import butter, hilbert, resample_poly, sosfiltfilt
+
+# The filters below keep the settings that produced the tracked results
+# (results/audio_eeg_correlation, preliminary report): sosfiltfilt padded with
+# min(len // 4, 500) samples and float64 resampling. HNA.dsp.bandpass uses
+# scipy's default padding, which changes r by up to 0.07 on these segments.
 
 
 def extract_audio_envelope(audio_signal, fs):
     """Amplitude envelope via the analytic signal (Hilbert)."""
-    return _hilbert_envelope(audio_signal)
+    return np.abs(hilbert(audio_signal))
+
+
+def _bandpass_padded(x, lowcut, highcut, fs, order=4):
+    nyq = 0.5 * fs
+    low, high = lowcut / nyq, highcut / nyq
+    if low <= 0 or high >= 1:
+        raise ValueError(f"Invalid frequency range: {lowcut}-{highcut} Hz at fs={fs} Hz")
+    sos = butter(order, [low, high], btype='band', output='sos')
+    return sosfiltfilt(sos, x, padlen=min(len(x) // 4, 500))
 
 
 def bandpass_filter_envelope(envelope, lowcut, highcut, fs, order=4):
-    """Bandpass filter the audio envelope. Thin wrapper around dsp.bandpass."""
-    return _bandpass(envelope, fs=fs, lo=lowcut, hi=highcut, order=order)
+    """Zero-phase Butterworth bandpass of the audio envelope."""
+    return _bandpass_padded(envelope, lowcut, highcut, fs, order)
 
 
 def downsample_envelope(envelope, original_fs, target_fs):
-    """Downsample envelope to target_fs. Thin wrapper around dsp.resample_to."""
-    return _resample_to(envelope, fs_from=original_fs, fs_to=target_fs)
+    """Polyphase resampling to target_fs (GCD-simplified ratio)."""
+    if original_fs == target_fs:
+        return envelope
+    g = gcd(int(original_fs), int(target_fs))
+    return resample_poly(envelope, int(target_fs) // g, int(original_fs) // g)
 
 
 def bandpass_filter_eeg(eeg_signal, lowcut, highcut, fs, order=4):
-    """Bandpass filter EEG to a specific band. Thin wrapper around dsp.bandpass."""
-    return _bandpass(eeg_signal, fs=fs, lo=lowcut, hi=highcut, order=order)
+    """Zero-phase Butterworth bandpass of one EEG channel."""
+    return _bandpass_padded(eeg_signal, lowcut, highcut, fs, order)
 
 
 def load_eeg_data(subject_id, condition, data_dir):
@@ -116,8 +126,9 @@ def load_eeg_data(subject_id, condition, data_dir):
                     'sequence', 'battery', 'flags', 'eeg_triggers',
                     'env_broad', 'env_swell_0p2', 'env_swell_0p3', 'env_swell_0p1', 'env_splash_1_5']
     
-    eeg_channels = [col for col in df_condition.columns 
-                   if col.startswith('EEG-ch') or (col not in exclude_cols and col not in df_condition.columns[:10])]
+    # Only the 32 EEG channels. The merged table also holds env_* audio
+    # envelope bands, which the old exclusion list let through as channels.
+    eeg_channels = [col for col in df_condition.columns if col.startswith('EEG-ch')]
     
     if len(eeg_channels) == 0:
         raise ValueError(f"No EEG channels found for subject {subject_id}")
