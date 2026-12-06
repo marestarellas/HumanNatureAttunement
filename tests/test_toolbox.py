@@ -86,3 +86,32 @@ def test_bandpass_keeps_the_passband():
     out = bandpass(slow + fast, fs, 0.5, 2.0)
     core = slice(500, -500)
     assert np.corrcoef(out[core], slow[core])[0, 1] > 0.99
+
+
+def test_windowed_xcorr_windows_are_independent():
+    # Each window is demeaned on a copy: a window's peak equals the peak of
+    # the same segment analysed alone, and the inputs stay unchanged.
+    from HNA.coupling import windowed_xcorr
+
+    x, y, fs = _pair(f0=0.05, lag_s=2.0, noise=0.5)
+    x = x + np.linspace(0, 3, x.size)
+    x0, y0 = x.copy(), y.copy()
+    kw = dict(win_sec=60.0, step_sec=10.0, max_lag_sec=5.0, detrend=False, zscore=False)
+    res = windowed_xcorr(x, y, fs, **kw)
+    assert np.array_equal(x, x0) and np.array_equal(y, y0)
+    w, h = int(60 * fs), int(10 * fs)
+    k = 5
+    alone = windowed_xcorr(x[k * h:k * h + w], y[k * h:k * h + w], fs, **kw)
+    assert res.peak_r[k] == pytest.approx(alone.peak_r[0], abs=1e-12)
+
+
+def test_welch_band_powers_peaks_in_alpha():
+    from HNA.features.psd import welch_band_powers
+
+    fs = 256.0
+    t = np.arange(0, 20, 1 / fs)
+    rng = np.random.default_rng(0)
+    x = np.sin(2 * np.pi * 10.0 * t) + 0.1 * rng.standard_normal(t.size)
+    p = welch_band_powers(x, fs=fs)
+    abs_p = {k: v for k, v in p.items() if k.endswith("_abs")}
+    assert max(abs_p, key=abs_p.get) == "alpha_abs"
