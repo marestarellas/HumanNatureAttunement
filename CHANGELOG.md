@@ -6,8 +6,8 @@ here with its replacement.
 
 ## v0.2.0 (2026-12)
 
-The toolbox no longer contains code tied to the pilot study. Numerical
-results of every remaining function are unchanged from v0.1.0.
+v0.2.0 removes the code tied to the pilot study. Every remaining function
+gives the same numerical results as in v0.1.0.
 
 Removed (moved to the pilot package `hna_pilot`):
 - `HNA.utils` and all its functions (`load_data`, `align_by_first_triggers`,
