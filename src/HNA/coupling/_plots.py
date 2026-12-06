@@ -19,7 +19,7 @@ def plot_signal_alignment_validation(
     env,
     fs,
     cond_label: str = "",
-    env_label: str = "env_swell_0p2",
+    env_label: str = "envelope",
     preview_sec: float = 60.0,
     max_lag_sec: float = 10.0,
     win_sec: float = 30.0,

@@ -72,22 +72,27 @@ HNA/
 │   │                    β-high, γ1).
 │   ├── eeg.py           filter_eeg (multi-channel Butterworth bandpass).
 │   ├── respiration.py   clean_respiration (0.05–1 Hz BP + z-score).
-│   └── ecg.py           preprocess_ecg_segment (NeuroKit2 cleaning +
-│                        R-peak detection), compute_rolling_hrv_features,
-│                        HRV ↔ audio resampling helpers.
+│   ├── ecg.py           preprocess_ecg_segment (NeuroKit2 cleaning +
+│   │                    R-peak detection), compute_rolling_hrv_features,
+│   │                    HRV ↔ audio resampling helpers.
+│   └── video/           1-D frame-rate signals from video, organised by
+│                        spatial scale (whole image, patch, pixel) and
+│                        feature family (raw, oscillatory, complexity).
+│                        Entry point: ``quantify_video``.
 │
-├── viz/               Plotting subpackage.
-│   ├── __init__.py      re-exports the style + palette + sig_stars +
-│   │                    fmt_p + save_figure + add_significance_bar.
-│   ├── _style.py        canonical condition palette + paper rcParams.
-│   ├── forest.py        per-subject delta forest plots.
-│   ├── polar.py         circular histogram + mean-vector arrow.
-│   ├── spectrum.py      multi-condition Welch overlay with IQR shading.
-│   └── topomap.py       EEG band topomap (lazy MNE import).
-│
-└── utils.py           I/O loaders + alignment + condition-segment extraction
-                       (the data-layout-aware bits, currently dataset-specific).
+└── viz/               Plotting subpackage.
+    ├── __init__.py      re-exports the style + modality palette +
+    │                    sig_stars + fmt_p + save_figure + add_significance_bar.
+    ├── _style.py        modality palette + paper rcParams.
+    ├── forest.py        per-subject delta forest plots.
+    ├── polar.py         circular histogram + mean-vector arrow.
+    ├── spectrum.py      multi-condition Welch overlay with IQR shading.
+    └── topomap.py       EEG band topomap (lazy MNE import).
 ```
+
+Data loading, trigger alignment and condition labelling depend on each
+study's recording setup, so they live in the study's own package (the
+pilot study's are in `hna_pilot`).
 
 The toolbox is structured so that:
 
@@ -146,8 +151,11 @@ For circular data (preferred phases):
 
 Always start figure scripts with::
 
-    from HNA.viz import use_paper_style, CONDITION_COLORS, save_figure
+    from HNA.viz import use_paper_style, MODALITY_COLORS, save_figure
     use_paper_style()
+
+Condition colours belong to the study design, so each study defines its
+own palette and passes it to the plots.
 
 `save_figure(fig, "out_name")` writes both PNG (300 dpi) and PDF.
 
@@ -159,20 +167,27 @@ Always start figure scripts with::
 2. **Modality preprocessing belongs in a modality module** (`audio.py`,
    `eeg.py`, …), so the script can stay short and any new dataset can
    reuse the same preprocessing.
-3. **Scripts in `scripts/` are thin CLI wrappers**, not the source of
-   truth. The "what we do" lives in the toolbox; the "for which subjects /
-   files" lives in the script.
-4. **Outputs go in three places**:
-   - Per-subject artifacts → `data/processed/sub-XX/...`
-   - Group/intermediate results → `<repo>/results/<topic>/`
-   - Regenerable analysis figures → `<repo>/figures/<topic>/` (gitignored).
-   - Publication-ready figures → `<repo>/reports/<report_name>/figures/`
-     (tracked, lives next to the `*.tex` that uses them).
+3. **The toolbox holds methods, studies hold data.** Subject lists,
+   file layouts, trigger handling, condition names and output folders
+   belong to the study that uses HNA. A function that only makes sense for
+   one recording setup goes in that study's package.
+4. **Keep changes backward compatible.** Studies pin an exact HNA version,
+   so a change to a public function's defaults or numerical output needs
+   a new minor version and a line in `CHANGELOG.md`.
 
-## Datasets
+## Using HNA in a study
 
-The **dataset-specific** part of the codebase lives in
-`config/subjects.json` (per-subject metadata: condition order, audio sync
-times, trigger patches, status) and the I/O helpers in `utils.py`. To add
-a new dataset, add a sibling config file and an ``io_<dataset>.py`` module
-(or extend ``utils.py``) — the rest of the toolbox should not need to change.
+A study keeps its own repository (or branch) with its scripts, config
+and a small package for its data layout, and installs HNA at a pinned
+release tag:
+
+```toml
+[project]
+dependencies = [
+  "humannatureattunement @ git+https://github.com/marestarellas/HumanNatureAttunement.git@v0.2.0",
+]
+```
+
+The study's `uv.lock` then records the exact HNA commit and every other
+package version, so `uv sync` rebuilds the environment that produced its
+results. The pilot study (`hna_pilot`) follows this layout.

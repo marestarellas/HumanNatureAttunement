@@ -1,0 +1,88 @@
+"""Smoke tests for the HNA toolbox: imports, study independence, core estimators."""
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import pkgutil
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import HNA
+
+SRC = Path(HNA.__file__).resolve().parent
+OPTIONAL = {"cv2": "HNA.modalities.video"}
+
+# Names that belong to a particular study (subject layout, condition labels,
+# pipeline file names). None of them may appear in toolbox code.
+STUDY_TOKENS = re.compile(
+    r"\b(VIZ|MULTI|RS1|RS2)\b|subjects\.json|merged_annotated|data/processed|"
+    r"hna_pilot|CONDITION_COLORS|CONDITION_ORDER|condition_triggers"
+)
+
+
+def _all_modules():
+    for info in pkgutil.walk_packages([str(SRC)], prefix="HNA."):
+        yield info.name
+
+
+@pytest.mark.parametrize("name", sorted(_all_modules()))
+def test_every_module_imports(name):
+    for dep, prefix in OPTIONAL.items():
+        if name.startswith(prefix) and importlib.util.find_spec(dep) is None:
+            pytest.skip(f"{name} needs optional dependency {dep}")
+    importlib.import_module(name)
+
+
+def test_version_is_set():
+    assert re.match(r"^\d+\.\d+\.\d+", HNA.__version__)
+
+
+def test_no_study_specific_names_in_code():
+    hits = []
+    for path in SRC.rglob("*.py"):
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if STUDY_TOKENS.search(line):
+                hits.append(f"{path.relative_to(SRC)}:{i}: {line.strip()}")
+    assert not hits, "study-specific names in toolbox code:\n" + "\n".join(hits)
+
+
+def _pair(fs=20.0, dur=300.0, f0=0.2, lag_s=0.5, noise=0.3, seed=0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(0, dur, 1 / fs)
+    x = np.sin(2 * np.pi * f0 * t) + noise * rng.standard_normal(t.size)
+    y = np.sin(2 * np.pi * f0 * (t - lag_s)) + noise * rng.standard_normal(t.size)
+    return x, y, fs
+
+
+def test_plv_separates_locked_from_independent():
+    from HNA.coupling import plv_phase_sync
+
+    x, y, fs = _pair()
+    locked = plv_phase_sync(x, y, fs, f0=0.2)
+    rng = np.random.default_rng(1)
+    indep = plv_phase_sync(x, rng.standard_normal(x.size), fs, f0=0.2)
+    assert locked.plv > 0.9
+    assert indep.plv < locked.plv - 0.5
+
+
+def test_windowed_xcorr_finds_the_lag():
+    from HNA.coupling import windowed_xcorr
+
+    x, y, fs = _pair(f0=0.05, lag_s=2.0, noise=0.1)
+    res = windowed_xcorr(x, y, fs, win_sec=120.0, step_sec=30.0, max_lag_sec=5.0)
+    assert np.all(res.peak_r > 0.8)
+    assert np.median(np.abs(res.peak_lag_s)) == pytest.approx(2.0, abs=0.3)
+
+
+def test_bandpass_keeps_the_passband():
+    from HNA.dsp import bandpass
+
+    fs = 100.0
+    t = np.arange(0, 60, 1 / fs)
+    slow, fast = np.sin(2 * np.pi * 1.0 * t), np.sin(2 * np.pi * 20.0 * t)
+    out = bandpass(slow + fast, fs, 0.5, 2.0)
+    core = slice(500, -500)
+    assert np.corrcoef(out[core], slow[core])[0, 1] > 0.99

@@ -3,7 +3,8 @@ Paper-ready plotting helpers for the HNA toolbox.
 
 Provides:
 - A consistent matplotlib style for figures destined for reports/papers.
-- A canonical condition palette (used across resp/HRV/EEG comparisons).
+- A modality palette (audio, respiration, HRV, EEG). Study designs define
+  their own condition palettes and pass the colours to the plot helpers.
 - Significance label helpers (stars + p-value formatting).
 - Save helpers that emit both PNG (for previewing) and PDF (for typesetting).
 """
@@ -21,22 +22,12 @@ import numpy as np
 # -----------------------------
 # Canonical colors and labels
 # -----------------------------
-CONDITION_COLORS = {
-    "RS1":   "#5DA399",   # teal - distinct from VIZ blue
-    "RS2":   "#7B5BA6",   # muted purple - distinct from AUD rose
-    "VIZ":   "#3B7DD8",   # blue
-    "AUD":   "#C9325F",   # rose
-    "MULTI": "#E08E1A",   # amber
-}
-
 MODALITY_COLORS = {
     "audio":       "#C9325F",
     "respiration": "#3B7DD8",
     "hrv":         "#E08E1A",
     "eeg":         "#2EAA70",
 }
-
-CONDITION_ORDER = ("RS1", "VIZ", "AUD", "MULTI", "RS2")
 
 
 # -----------------------------

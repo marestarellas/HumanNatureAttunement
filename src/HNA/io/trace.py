@@ -9,8 +9,8 @@ name, t0 offset, units) to travel together with the array.
 Example
 -------
 >>> import pandas as pd
->>> df = pd.read_csv("merged_annotated_with_audio.csv")
->>> audio = Trace.from_dataframe(df, "env_swell_0p2", fs=256, modality="audio")
+>>> df = pd.read_csv("recording_table.csv")
+>>> audio = Trace.from_dataframe(df, "audio_envelope", fs=256, modality="audio")
 >>> hrv   = Trace.from_dataframe(df, "HRV_MeanNN",   fs=4,   modality="hrv")
 >>> hrv2  = hrv.align_to(audio)            # resample + crop to audio's grid
 >>> from HNA.coupling import dcca_rho
@@ -214,11 +214,11 @@ class Trace:
         *,
         name: Optional[str] = None,
     ) -> "Trace":
-        """Pull a column out of a wide DataFrame (e.g.\ a merged-CSV row).
+        """Pull a column out of a wide DataFrame (one row per sample).
 
         ``name`` defaults to ``column``. The DataFrame is assumed to
-        have a uniform sample rate (which is the standard schema of
-        ``merged_annotated_with_audio.csv``).
+        have a uniform sample rate (one row per sample, as in a merged
+        multimodal recording table).
         """
         if column not in df.columns:
             raise KeyError(f"column {column!r} not in DataFrame")

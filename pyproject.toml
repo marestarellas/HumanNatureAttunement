@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "HumanNatureAttunement"
-version = "0.1.0"
-description = "Analysis and synchronization utilities for EEG, physio, and audio data."
+version = "0.2.0"
+description = "HNA toolbox: coupling between nature stimuli (audio, video) and physiology (EEG, ECG/HRV, respiration)."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Mar Estarellas and Antoine Bellemare" }]
@@ -24,6 +24,7 @@ dependencies = [
   "seaborn>=0.13.2",
   "statsmodels>=0.14.6",
   "mne>=1.8.0",
+  "scikit-learn>=1.3",  # kNN mutual information (coupling/information, coupling/complexity)
 ]
 
 [project.optional-dependencies]
@@ -41,6 +42,9 @@ video = [
   "opencv-python>=4.6",
   "pydmd>=0.4",         # Dynamic Mode Decomposition (modal extractor)
 ]
+
+[dependency-groups]
+dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -13,7 +13,7 @@ fall into three feature families per the project framework:
                    dimensions, lacunarity, mean patch entropy, GLCM
                    contrast / homogeneity.
 
-These signals slot directly into `HNA.modules.coupling`.
+These signals slot directly into `HNA.coupling`.
 """
 
 from __future__ import annotations

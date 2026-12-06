@@ -1,9 +1,9 @@
 """HNA paper-ready plotting helpers.
 
-This package replaces the former single-file ``viz.py``. The original
-public surface (style, palette, sig_stars / fmt_p / save_figure /
-add_significance_bar) is preserved at the top level — every existing
-``from HNA.viz import …`` import keeps working unchanged.
+The top level exposes the paper style, the modality palette, the
+significance helpers (sig_stars, fmt_p, add_significance_bar) and
+save_figure. Study-specific condition palettes live with each study
+(they left the toolbox in v0.2.0).
 
 New higher-level helpers live in the sibling modules:
 
@@ -17,9 +17,7 @@ Each is independent and can be imported on demand.
 
 # Re-export the original public surface from the moved file.
 from ._style import (  # noqa: F401
-    CONDITION_COLORS,
     MODALITY_COLORS,
-    CONDITION_ORDER,
     PAPER_RC,
     use_paper_style,
     sig_stars,
@@ -39,7 +37,7 @@ from .spectrum import spectrum_overlay  # noqa: F401
 
 __all__ = [
     # Style / palette
-    "CONDITION_COLORS", "MODALITY_COLORS", "CONDITION_ORDER", "PAPER_RC",
+    "MODALITY_COLORS", "PAPER_RC",
     "use_paper_style",
     # Significance
     "sig_stars", "fmt_p", "add_significance_bar",

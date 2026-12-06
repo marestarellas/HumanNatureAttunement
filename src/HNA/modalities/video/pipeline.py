@@ -5,7 +5,7 @@ per-pixel) and the three feature families (raw, oscillatory,
 complexity), then returns a single `VideoFeatures` container.
 
 Every 1-D signal in `feats.signals` is sampled at the frame rate and is
-a drop-in input to `HNA.modules.coupling`.
+a drop-in input to `HNA.coupling`.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def quantify_video(path: str,
 
     The returned `signals` dict contains 1-D arrays of length `n_used`
     sampled at `fs = fps / stride` -- pass these directly to
-    `HNA.modules.coupling`.
+    `HNA.coupling`.
 
     Three new opt-in flags expose work added at the per-patch and
     per-pixel tiers of the framework:

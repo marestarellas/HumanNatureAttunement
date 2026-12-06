@@ -13,13 +13,17 @@ respiration) as a 1-D signal and quantify the coupling between sensory
 through four complementary families of coupling estimators (linear,
 oscillatory, information, complexity).
 
-This repository holds three things:
+This repository holds the toolbox side of the project:
 
-- the **HNA Python toolbox (beta)** (`src/HNA/`) — a modality-agnostic library for
-  multimodal coupling, feature extraction, surrogate testing, and stats;
-- the **processing & analysis scripts** that run the pilot study end-to-end;
-- a **preliminary results report** from the pilot dataset (n = 5, sea-coast
-  field recordings on the coasts of Chile and Mallorca, Spain).
+- the **HNA Python toolbox (beta)** (`src/HNA/`), a modality-agnostic library for
+  multimodal coupling, feature extraction, surrogate testing and stats;
+- the **methods report** (`reports/methods/`), built on synthetic signals;
+- the **video-module report** (`reports/video_v3/`).
+
+The pilot study (n = 5, sea-coast field recordings on the coasts of Chile
+and Mallorca, Spain) has its analyses in the `pilot` branch, which becomes
+its own repository. It installs a pinned release of this toolbox, so work
+on the toolbox leaves the pilot results reproducible.
 
 ## What's in the toolbox
 
@@ -86,7 +90,7 @@ the take-home is that no single metric is "best" across coupling types.
 
 A short clip showing **oscillatory** and **complexity** features
 extracted live from the video modality of a sea-coast recording. The
-video frames feed into `HNA.modules.video` to produce 1-D feature
+video frames feed into `HNA.modalities.video` to produce 1-D feature
 traces that plug into the same coupling / surrogate / stats / viz
 infrastructure used for audio, EEG, ECG, and respiration.
 
@@ -95,71 +99,31 @@ https://github.com/user-attachments/assets/a34a3a87-b420-4da9-9430-ad9d099fa613
 Full-quality download (75 MB):
 [showcase_compare-01_web.mp4](https://github.com/marestarellas/HumanNatureAttunement/releases/download/media-v1/showcase_compare-01_web.mp4).
 
-## Pipeline at a glance
-
-```
-raw EEG / ECG / respiration / audio
-        │
-        ▼
-scripts/preprocessing/01_align_and_annotate.py
-        │   per-subject trigger alignment, condition annotation
-        ▼
-scripts/preprocessing/02_compute_audio_envelopes.py
-        │   12 band-organized audio envelope columns at 256 Hz
-        ▼
-scripts/preprocessing/03_merge_audio_into_tables.py
-        │   -> data/processed/sub-XX/tables/merged_annotated_with_audio.csv
-        ▼
-scripts/preprocessing/04_cut_audio_by_conditions.py + 05_preprocess_ecg.py
-        │   per-condition WAVs, cleaned ECG + R-peaks
-        ▼
-scripts/features/extract_eeg_features.py + extract_hrv_features.py
-        │   PSD band-power + entropy + (FOOOF aperiodic)  via HNA.features
-        │   HRV time series                               via HNA.modalities.ecg
-        ▼
-scripts/analysis/compute_*_coupling.py + compute_eeg_audio_*.py
-        │   any of the 4 coupling families, per (subject, condition)
-        ▼
-scripts/stats/run_*.py  +  scripts/figures/{methods,preliminary,video_v3}/*
-        │   LMMs, Friedman + Wilcoxon post-hoc, cluster permutation,
-        │   paper-ready figures
-        ▼
-reports/preliminary_results/report.tex
-```
-
-The pipeline is config-driven: per-subject specifics (condition order,
-audio sync time, trigger threshold, manual trigger patches) live in
-`config/subjects.json` and the scripts default to repo-root-relative paths
-(`<repo>/data`, `<repo>/results`, `<repo>/figures`) with explicit
-`--data-dir` / `--results-dir` / `--figures-dir` CLI overrides.
-
-## Running the full pilot pipeline
+## Installation
 
 ```bash
-DATA="/path/to/data"
-PYTHONPATH=src
-
-# Stage 0 — preprocessing
-python scripts/preprocessing/01_align_and_annotate.py        --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/preprocessing/02_compute_audio_envelopes.py   --subjects 02 03 04 05 06 --processed-dir "$DATA/processed" --overwrite
-python scripts/preprocessing/03_merge_audio_into_tables.py   --subjects 02 03 04 05 06 --savepath "$DATA/processed" --overwrite
-python scripts/preprocessing/04_cut_audio_by_conditions.py   --subjects 2 3 4 5 6 --data-dir "$DATA"
-python scripts/preprocessing/05_preprocess_ecg.py            --subjects 2 3 4 5 6 --data-dir "$DATA" --overwrite
-
-# Stage 1 — features
-python scripts/features/extract_eeg_features.py              --subjects 02 03 04 05 06 --data-dir "$DATA"
-python scripts/features/extract_hrv_features.py              --subjects 2 3 4 5 6 --data-dir "$DATA" --overwrite
-
-# Stage 2 — coupling
-python scripts/analysis/compute_resp_audio_coupling.py       --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/analysis/compute_hrv_audio_coupling.py        --subjects 02 03 04 05 06 --data-dir "$DATA" --overwrite
-python scripts/analysis/compute_resp_audio_multi_envelope.py --subjects 2 3 4 5 6 --data-dir "$DATA"
-python scripts/analysis/compute_eeg_audio_correlation.py     --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI RS1 RS2 --data-dir "$DATA"
-
-# Stage 3 — figures (see scripts/figures/{methods,preliminary,video_v3}/)
-python scripts/figures/preliminary/A_spectrum_overlay.py     --subjects 2 3 4 5 6 --conditions VIZ AUD MULTI --data-dir "$DATA"
-python scripts/figures/preliminary/nature_vs_rest.py         --subjects 2 3 4 5 6 --modalities resp hrv_meannn hrv_meannn_swell_0p1 --data-dir "$DATA"
+uv sync                    # core toolbox, exact versions from uv.lock
+uv sync --extra video      # + OpenCV and pydmd for HNA.modalities.video
+uv sync --group dev        # + pytest
+uv run pytest              # smoke tests (imports, core estimators, study independence)
 ```
+
+With pip, `pip install -e .` (add `.[video]` for the video module).
+
+## Versions
+
+Releases are git tags `vMAJOR.MINOR.PATCH` (see [`CHANGELOG.md`](CHANGELOG.md)).
+A study installs one tag, for example
+
+```toml
+dependencies = [
+  "humannatureattunement @ git+https://github.com/marestarellas/HumanNatureAttunement.git@v0.2.0",
+]
+```
+
+and its own `uv.lock` records the exact commit. Changes that alter the
+output of a public function get a new minor version, so a study moves to
+a new toolbox release only when it chooses to.
 
 ## Methods-suite figures
 
@@ -168,14 +132,15 @@ A set of standalone, paper-ready figures built on synthetic signals shows
 useful as a methods section or teaching reference. The generators live in
 [`scripts/figures/methods/`](scripts/figures/methods/) and write to
 [`reports/methods/figures/`](reports/methods/figures/); the first three are
-previewed in the visual tour above.
+previewed in the visual tour above. The worked-example figure
+(`Methods6v2_worked_example.png`) uses one pilot recording, so its
+generator lives with the pilot analyses.
 
-## Building the preliminary report
+## Building the reports
 
 ```bash
-cd reports/preliminary_results
-tectonic -X compile report.tex
-# → report.pdf  (≈11 MB; gitignored, regenerated locally)
+cd reports/methods && tectonic -X compile methods.tex
+cd reports/video_v3 && tectonic -X compile video_v3.tex
 ```
 
 `tectonic` auto-downloads the necessary LaTeX packages on first run. Install
@@ -183,12 +148,13 @@ with `conda install -c conda-forge tectonic` or `cargo install tectonic`.
 
 ## Documentation
 
-- [`src/HNA/README.md`](src/HNA/README.md) — toolbox guide:
+- [`src/HNA/README.md`](src/HNA/README.md) is the toolbox guide, with the
   module map, coupling-method table, surrogate testing recipe, plotting
-  style, guidelines for adding new modalities.
-- [`REPORT.md`](REPORT.md) — narrative project status + reproduction instructions.
-- [`reports/preliminary_results/report.tex`](reports/preliminary_results/report.tex) —
-  the formal preliminary-results report (LaTeX source).
+  style and guidelines for adding modalities.
+- [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
+- [`reports/methods/methods.tex`](reports/methods/methods.tex) and
+  [`reports/video_v3/video_v3.tex`](reports/video_v3/video_v3.tex) are the
+  methods and video-module reports (LaTeX source).
 
 ## Authors
 

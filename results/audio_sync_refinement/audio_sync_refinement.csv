@@ -1,6 +1,0 @@
-sub,audio_sync_hand,offset_hand_s,candidates,status,offset_refined_s,correction_ms,word_sd_ms,word_onsets_wav_s,audio_sync_refined_s
-sub-02,3:22,201.4102,199.901; 200.568,refined,200.568,-842.0,5.6,two=200.951; three=201.638,201.158
-sub-03,0:41,0.4219,,unresolved,,,,,41.0
-sub-04,1:21,45.9531,46.425,refined,46.4247,472.0,52.9,one=79.737; two=80.425; three=81.174,81.472
-sub-05,4:33,26.5234,25.901; 26.665,refined,26.6654,142.0,37.1,one=271.352; two=272.083; three=272.804,273.142
-sub-06,2:08,32.0703,31.973,refined,31.9731,-97.0,17.0,one=126.076; two=126.988; three=127.640,127.903

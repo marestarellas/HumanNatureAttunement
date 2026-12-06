@@ -503,7 +503,7 @@ question is no longer ``\emph{is this row important?}'' but
 
 Every signal in \code{feats.signals} is a 1-D \code{np.ndarray}
 sampled at $f_s = \code{feats.fs}$ and is therefore an immediate
-input to \code{HNA.modules.coupling}. The coupling toolbox itself
+input to \code{HNA.coupling}. The coupling toolbox itself
 organises into three families that mirror the feature columns
 (Table~\ref{tab:coupling}).
 
@@ -549,7 +549,7 @@ interpretable estimate.}
 
 \begin{lstlisting}
 from HNA.modalities.video import quantify_video
-from HNA.modules.coupling import (
+from HNA.coupling import (
     windowed_xcorr, band_coherence,        # linear
     plv_phase_sync, wpli_phase_sync,        # oscillatory
 )
