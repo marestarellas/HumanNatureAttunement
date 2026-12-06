@@ -114,7 +114,8 @@ def _welch_psd(x: np.ndarray, fs: float):
 
 def _normalize(p):
     """Normalize a PSD to its area-under-curve in the displayed range."""
-    return p / np.trapz(p) if np.trapz(p) > 0 else p
+    area = (getattr(np, "trapezoid", None) or np.trapz)(p)
+    return p / area if area > 0 else p
 
 
 # -------------------- per-subject extraction --------------------

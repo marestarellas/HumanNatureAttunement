@@ -197,6 +197,8 @@ def main():
         print(f"  [{symbol}] {subject}: {status}")
     success_count = sum(1 for s in results.values() if s == "SUCCESS")
     print(f"\nTotal: {success_count}/{len(results)} subjects processed successfully")
+    if success_count < len(results):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

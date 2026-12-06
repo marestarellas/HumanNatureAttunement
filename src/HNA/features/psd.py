@@ -15,6 +15,9 @@ from typing import Mapping, Optional, Tuple
 import numpy as np
 from scipy import signal as sp_signal
 
+# numpy 2.0 renamed trapz to trapezoid and numpy 2.4 removed trapz.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 
 #: Default EEG bands used by the project (Hz).
 EEG_BANDS: Mapping[str, Tuple[float, float]] = {
@@ -75,7 +78,7 @@ def welch_band_powers(
     for name, (lo, hi) in bands.items():
         mask = (freqs >= lo) & (freqs <= hi)
         if mask.any():
-            abs_powers[f"{name}_abs"] = float(np.trapz(psd[mask], freqs[mask]))
+            abs_powers[f"{name}_abs"] = float(_trapezoid(psd[mask], freqs[mask]))
         else:
             abs_powers[f"{name}_abs"] = 0.0
 

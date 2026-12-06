@@ -240,15 +240,23 @@ def main() -> None:
             f.flush()
             rc = subprocess.call(cmd, cwd=str(ROOT), env=env, stdout=f, stderr=subprocess.STDOUT)
         sec = round(time.time() - t0, 1)
-        status.append({"step": i, "name": name, "rc": rc, "sec": sec, "log": log.name})
+        # Some scripts catch per-subject errors and still exit 0; the count of
+        # tracebacks in the log makes those visible in status.json.
+        n_tb = log.read_text(encoding="utf-8", errors="replace").count("Traceback (most recent call last)")
+        status.append({"step": i, "name": name, "rc": rc, "sec": sec, "log": log.name,
+                       "tracebacks": n_tb})
         status_path.write_text(json.dumps(status, indent=1))
-        print(f"{i:02d}/{len(steps)} {name}: rc={rc} ({sec:.0f}s)", flush=True)
+        warn = f", {n_tb} traceback(s) in log" if n_tb else ""
+        print(f"{i:02d}/{len(steps)} {name}: rc={rc} ({sec:.0f}s{warn})", flush=True)
         if rc != 0:
             raise SystemExit(f"step {i} {name} failed, see {log}")
         if name == "04_cut_audio_by_conditions" and not args.keep_uncut:
             for p in (out / "data" / "processed").glob("sub-*/tables/merged_annotated.csv"):
                 p.unlink()
 
+    flagged = [f"{s['step']:02d} {s['name']} ({s['tracebacks']})" for s in status if s.get("tracebacks")]
+    if flagged:
+        print("steps with caught errors in their logs: " + ", ".join(flagged))
     print(f"manifest -> {write_manifest(out, args)}")
     if args.slim_mb > 0:
         slim(out, args.slim_mb)
