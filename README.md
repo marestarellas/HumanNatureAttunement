@@ -100,6 +100,24 @@ https://github.com/user-attachments/assets/a34a3a87-b420-4da9-9430-ad9d099fa613
 Full-quality download (75 MB):
 [showcase_compare-01_web.mp4](https://github.com/marestarellas/HumanNatureAttunement/releases/download/media-v1/showcase_compare-01_web.mp4).
 
+## Stimulus generation
+
+`HNA.generation` makes stimuli whose properties are set by parameters, so
+the same video features can be measured on footage with known values.
+`HNA.generation.sea` renders sea clips from an FFT ocean with a chosen
+peak wave frequency, several wave systems and parameters that change over
+time.
+
+```python
+from HNA.generation.sea import synthesise, validate_clip
+res = synthesise("sea_0p2Hz.mp4", f_p_hz=0.2, duration_s=60, fps=30)
+report = validate_clip("sea_0p2Hz.mp4", f_p_hz_target=0.2)
+```
+
+`scripts/generation/sea_examples.py` renders a gallery and measures each
+clip. The method is described in
+[`reports/wave_synthesis/wave_synthesis.tex`](reports/wave_synthesis/wave_synthesis.tex).
+
 ## Installation
 
 ```bash
