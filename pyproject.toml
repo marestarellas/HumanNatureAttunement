@@ -16,10 +16,14 @@ dependencies = [
   "scipy>=1.10",        # used across coupling/, dsp.py, modalities/, features/
   "soundfile>=0.12",
   "antropy>=0.1.4",     # permutation / sample / spectral entropy, fractal dims
-                        # (features/entropy, features/fractal, coupling/complexity,
-                        #  modalities/video)
+  # (features/entropy, features/fractal, coupling/complexity,
+  #  modalities/video)
   "neurokit2>=0.2",     # DFA, Hurst, Lempel-Ziv, multiscale entropy, ECG/HRV
-                        # cleaning (modalities/ecg, modalities/video)
+  # cleaning (modalities/ecg, modalities/video)
+  "matplotlib>=3.9.4",
+  "seaborn>=0.13.2",
+  "statsmodels>=0.14.6",
+  "mne>=1.8.0",
 ]
 
 [project.optional-dependencies]
