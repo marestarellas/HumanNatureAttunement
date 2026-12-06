@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hna-pilot"
-version = "1.1.0"
+version = "1.0.0"
 description = "HNA pilot study (n=5, sea-coast field recordings): preprocessing, coupling analyses, stats and reports."
 readme = "README.md"
 requires-python = "==3.12.*"
