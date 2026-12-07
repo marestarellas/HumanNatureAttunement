@@ -19,7 +19,8 @@ motion energy, ``flow_mag_mean`` for motion speed):
   entropy area and permutation entropy.
 
 Per clip: the breathing-band peak of the mean pixel spectrum, the pixel
-coherence index, the timestack peak, time means of the spatial descriptors
+coherence index, the breathing-band peak of the timestack (one image column
+over time, at the fingerprint's resolution), time means of the spatial descriptors
 (spatial 1/f slope, fractal dimension, lacunarity, entropy, GLCM contrast,
 edge density) and of the motion descriptors (flow magnitude, direction
 entropy, curl).
@@ -208,7 +209,10 @@ def fingerprint(path: str,
                     "pixel.coherence_index": float(ps.coherence_index)})
         spectra["pixel"] = (pf, pP)
     if feats.timestack is not None:
-        out["timestack.peak_hz"] = float(feats.timestack.dominant_freq_hz)
+        # recompute at the fingerprint's resolution (the timestack default is 8 s)
+        ts_sig = np.asarray(feats.timestack.timestack_image, float).mean(axis=1)
+        tf, tP = _spectrum(ts_sig, fs, window_s)
+        out["timestack.peak_hz"] = _peak(tf, tP, br_lo, br_hi)[0]
     for k in _SPATIAL + _MOTION:
         if k in feats.signals:
             out[f"mean.{k}"] = float(np.nanmean(feats.signals[k]))

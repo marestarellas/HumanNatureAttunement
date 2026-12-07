@@ -55,6 +55,12 @@ Changed:
   frame-difference energy pulses at fps/12 and harmonics (1.25 Hz and up
   at 15 fps). Default x264 settings would pulse at 0.12 Hz at 30 fps (a
   keyframe every 250 frames), so `h264_gop` is meant for previews only.
+- `HNA.modalities.video.extract_timestack`: `dominant_freq_hz` is NaN when
+  the largest in-band value sits on a band edge. With the 8 s Welch window
+  (0.125 Hz resolution, now the `window_s` parameter) and the 0.05 Hz lower
+  bound, the lowest in-band bin is 0.125 Hz, and any spectrum that falls
+  with frequency returned 0.125 Hz as its dominant frequency. Clips with a
+  resolved interior peak give the same value as before.
 
 ## v0.3.0 (2026-12)
 

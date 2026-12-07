@@ -36,11 +36,17 @@ class TimestackResult:
 def extract_timestack(path: str, fps: float, target_long: int = 192,
                       column_frac: float = 0.5,
                       stride: int = 1, max_frames: Optional[int] = None,
-                      f_min: float = 0.05, f_max: float = 2.0
+                      f_min: float = 0.05, f_max: float = 2.0,
+                      window_s: float = 8.0
                       ) -> TimestackResult:
     """
     Sample one vertical pixel column over time; FFT its row-mean to find
     the dominant wave frequency. `column_frac` selects which column (0..1).
+
+    The Welch window is `window_s` seconds, so the frequency resolution is
+    1 / `window_s` (0.125 Hz by default). When the largest in-band value sits
+    on the lowest or highest in-band bin, the spectrum falls or rises
+    through the band without a resolved peak, and `dominant_freq_hz` is NaN.
     """
     rows = []
     h_small = None
@@ -57,16 +63,16 @@ def extract_timestack(path: str, fps: float, target_long: int = 192,
     ts = np.stack(rows, axis=0)            # (n_frames, height)
     sig = ts.mean(axis=1)
     sig = sig - sig.mean()
-    nper = min(len(sig), int(round(fps * 8)))
+    nper = min(len(sig), int(round(fps * window_s)))
     if nper < 16:
         nper = len(sig)
     f, P = _sps.welch(sig, fs=fps, nperseg=nper)
     band = (f >= f_min) & (f <= f_max)
-    if band.any():
+    peak_f = float("nan")
+    if band.sum() >= 3:
         i = int(np.argmax(P[band]))
-        peak_f = float(f[band][i])
-    else:
-        peak_f = float("nan")
+        if 0 < i < int(band.sum()) - 1:
+            peak_f = float(f[band][i])
     return TimestackResult(
         fps=fps, column_index=int(col_idx) if col_idx is not None else 0,
         dominant_freq_hz=peak_f,

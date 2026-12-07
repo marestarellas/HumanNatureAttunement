@@ -279,3 +279,20 @@ def test_codec_peaks_finds_narrow_peaks_and_ignores_slopes():
     assert codec_peaks(x, 30.0) == []
     pulsed = x + 0.05 * (np.arange(t.size) % 3 == 0)      # P-frame every 3 frames
     assert 10.0 in codec_peaks(pulsed, 30.0)
+
+
+@pytest.mark.skipif(not HAVE_CV2, reason="needs opencv")
+def test_timestack_returns_nan_without_interior_peak(tmp_path):
+    from HNA.generation import PowerLawNoise
+    from HNA.generation.video_io import VideoWriter
+    from HNA.modalities.video import extract_timestack
+    t, y = PowerLawNoise(beta=2, duration_s=40, seed=1, f_hi_hz=4).sample(10, 40)
+    with VideoWriter(tmp_path / "drift.mp4", 10, (32, 32), codec="mp4v") as w:
+        for v in y:
+            w.write(np.full((32, 32, 3), int(np.clip(128 + 40 * v, 0, 255)), np.uint8))
+    assert np.isnan(extract_timestack(str(tmp_path / "drift.mp4"), 10.0).dominant_freq_hz)
+    tt = np.arange(400) / 10
+    with VideoWriter(tmp_path / "wave.mp4", 10, (32, 32), codec="mp4v") as w:
+        for v in np.sin(2 * np.pi * 0.5 * tt):
+            w.write(np.full((32, 32, 3), int(128 + 60 * v), np.uint8))
+    assert abs(extract_timestack(str(tmp_path / "wave.mp4"), 10.0).dominant_freq_hz - 0.5) < 0.13
