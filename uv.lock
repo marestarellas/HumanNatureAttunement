@@ -878,6 +878,12 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+acquisition = [
+    { name = "pylsl", version = "1.18.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "pylsl", version = "1.20.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "pyxdf", version = "1.17.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "pyxdf", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+]
 info = [
     { name = "dit", version = "1.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "dit", version = "2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -906,13 +912,15 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.1" },
     { name = "pydmd", marker = "extra == 'video'", specifier = ">=0.4" },
     { name = "pyinform", marker = "extra == 'info'", specifier = ">=0.2" },
+    { name = "pylsl", marker = "extra == 'acquisition'", specifier = ">=1.16" },
+    { name = "pyxdf", marker = "extra == 'acquisition'", specifier = ">=1.16" },
     { name = "scikit-learn", specifier = ">=1.3" },
     { name = "scipy", specifier = ">=1.10" },
     { name = "seaborn", specifier = ">=0.13.2" },
     { name = "soundfile", specifier = ">=0.12" },
     { name = "statsmodels", specifier = ">=0.14.6" },
 ]
-provides-extras = ["info", "video"]
+provides-extras = ["info", "video", "acquisition"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]
@@ -2569,6 +2577,47 @@ wheels = [
 ]
 
 [[package]]
+name = "pylsl"
+version = "1.18.2"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.10'",
+]
+dependencies = [
+    { name = "numpy", version = "2.0.2", source = { registry = "https://pypi.org/simple" } },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a9/22/f7f331841138351653388797c8b786f7d50dbfb96ab7d5c3faf8b79ea1b6/pylsl-1.18.2.tar.gz", hash = "sha256:e0f591bc9722d976c3cd3721c958ef3d9fc2b2bbe32e9218609a6f6070349a88", size = 42759, upload-time = "2026-04-22T04:21:32.707Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/27/4daf3a230344ce9bd25b9a68cd674819deaaedb994a141d61a2d17ca6823/pylsl-1.18.2-py2.py3-none-any.whl", hash = "sha256:0758d45b13aa97beb806884ec607648fe6568505b04c3ce152bfea214a4f06c2", size = 42949, upload-time = "2026-04-22T04:21:33.431Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/7f/9f19c023dfb770ffe23031e05251e64fcf3f3bfc4f51d16d352b8e58f5ec/pylsl-1.18.2-py2.py3-none-macosx_11_0_universal2.whl", hash = "sha256:dd459aaa36af808cca4e4046ae926b42886fdd9672b219bfd4dd154010ca1c8b", size = 662393, upload-time = "2026-04-22T04:21:31.549Z" },
+    { url = "https://files.pythonhosted.org/packages/64/08/c2ae65d3fe8d1cfaa4be05617a6f6af71342ba0dc1750363b929098065b7/pylsl-1.18.2-py2.py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:f0331fed141cf19be65017e6529edff79b8505b4781e9e1838c95de5d072ade4", size = 1043264, upload-time = "2026-04-22T04:21:30.201Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/b1/e599a7327376e29847dd00b33f127b9238e76d9aedd27eae6eb9ff77a190/pylsl-1.18.2-py2.py3-none-win32.whl", hash = "sha256:2f9f50aa16510600066e43628a1b66ac6b6a32b321de3000824f9c60e26cfbfa", size = 272611, upload-time = "2026-04-22T04:21:28.666Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/a8/8ccb88b3cd65140e57966472038baa0cebb56bde5e86ad51852faed99cad/pylsl-1.18.2-py2.py3-none-win_amd64.whl", hash = "sha256:3ea2693417c7d79766cebf967250fde78aa1a3ad2b198e40246d36f549dbfde1", size = 307506, upload-time = "2026-04-22T04:21:35.177Z" },
+]
+
+[[package]]
+name = "pylsl"
+version = "1.20.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.12'",
+    "python_full_version == '3.11.*'",
+    "python_full_version == '3.10.*'",
+]
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7a/68/3470e7e65cb4b4d0c01ffddf77be82c574cc96f42af07c0bb59e50ff5607/pylsl-1.20.1.tar.gz", hash = "sha256:ab73a9ca7d2fd87a7b24c70dc90f952a0d6a76076929c8441bf09d4b81c5d604", size = 49429, upload-time = "2026-12-06T21:50:03.732Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/24/9e7e602d847bb70d9709f23822a31cf4ea1df7eaa357dc21d9c6c7121351/pylsl-1.20.1-py3-none-any.whl", hash = "sha256:b287e64e63521f6e2d416e9cea31352a69bf8e6b4b70a8e6de7232ab33a451cd", size = 52736, upload-time = "2026-12-06T21:49:58.658Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/f6/00cd836cdffb1b83edb3772c9d5652210d28a1f82dba4ee00ec5fb0e93ba/pylsl-1.20.1-py3-none-macosx_11_0_universal2.whl", hash = "sha256:7ba8843d04346dbce628ada464a9255bf0d1b581c264be941128a9c418000005", size = 799841, upload-time = "2026-12-06T21:49:59.5Z" },
+    { url = "https://files.pythonhosted.org/packages/42/0e/440830fb01a85bc78953d2fd3d1690a5d379c84df77d56964d889a90514b/pylsl-1.20.1-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:7e7a8c0b4afe8b747910da17c759f5087953db188447930dfb44ddece5282951", size = 1390221, upload-time = "2026-12-06T21:50:00.614Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/e4/89845a48fa9b9c8a9d914a536fb805c136d767781b5ad4a199a7b2feefa2/pylsl-1.20.1-py3-none-win32.whl", hash = "sha256:107a3c5d8636e92f10b1f9321cac0f1b3968bd6c48f953b67e200934dd6e3423", size = 318024, upload-time = "2026-12-06T21:50:01.884Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/a1/4798a49b623cb269f745749d5ff12d014d7754437fba3894971d76ed9e74/pylsl-1.20.1-py3-none-win_amd64.whl", hash = "sha256:47208fb4202c5e505e6c0d2c9106f3f8699b3db83311afc4e0db9f8be72a7e49", size = 352556, upload-time = "2026-12-06T21:50:02.804Z" },
+]
+
+[[package]]
 name = "pyparsing"
 version = "3.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2819,6 +2868,39 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ca/5e/90b39adff710d698c00ba9c3125e2bec99dad7c5f1a3ba37c73a78a6689f/pywavelets-1.9.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:9950eb7c8b942e9bfa53d87c7e45a420dcddbd835c4c5f1aca045a3f775c6113", size = 4477378, upload-time = "2025-08-04T16:19:58.162Z" },
     { url = "https://files.pythonhosted.org/packages/f1/1a/89f5f4ebcb9d34d9b7b2ac0a868c8b6d8c78d699a36f54407a060cea0566/pywavelets-1.9.0-cp314-cp314t-win32.whl", hash = "sha256:097f157e07858a1eb370e0d9c1bd11185acdece5cca10756d6c3c7b35b52771a", size = 4209132, upload-time = "2025-08-04T16:20:00.371Z" },
     { url = "https://files.pythonhosted.org/packages/68/d2/a8065103f5e2e613b916489e6c85af6402a1ec64f346d1429e2d32cb8d03/pywavelets-1.9.0-cp314-cp314t-win_amd64.whl", hash = "sha256:3b6ff6ba4f625d8c955f68c2c39b0a913776d406ab31ee4057f34ad4019fb33b", size = 4306793, upload-time = "2025-08-04T16:20:02.934Z" },
+]
+
+[[package]]
+name = "pyxdf"
+version = "1.17.2"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.10'",
+]
+dependencies = [
+    { name = "numpy", version = "2.0.2", source = { registry = "https://pypi.org/simple" } },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/68/8352bfbebf90a6b90ee288b7d5a8092252aeccaaae7c2350b05ef31d360b/pyxdf-1.17.2.tar.gz", hash = "sha256:9c8fd726f940014265d1968009e23b296a04d000ced95a8e8db6b352bde0eb4b", size = 33606, upload-time = "2026-01-07T14:45:26.197Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7c/89/12fc90688d92072c741b2c399123bdbaaec6eec98ef379f37226bf00a8d4/pyxdf-1.17.2-py3-none-any.whl", hash = "sha256:8d7c76e49f1a6fd5f0d751ac99d40b5f7bdb0b28678908ed036ecb12870268ed", size = 20908, upload-time = "2026-01-07T14:45:25.146Z" },
+]
+
+[[package]]
+name = "pyxdf"
+version = "1.18.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.12'",
+    "python_full_version == '3.11.*'",
+    "python_full_version == '3.10.*'",
+]
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/28/298505b91f5e6b9325f94e1cc25003fc3cc8dc7073506f30149dfe8bd247/pyxdf-1.18.0.tar.gz", hash = "sha256:9aa78f3c7c50020f0fa30a04f094d7966b3eefde570e488d3ddef40de5c00f31", size = 38003, upload-time = "2026-10-28T08:27:19.673Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dc/f5/3466677c07801f6a8d7e845660b17b5093fe82f07129db75b7537799d15e/pyxdf-1.18.0-py3-none-any.whl", hash = "sha256:e78ca4c45fdb7f1e0c014f3c4501b5354fe5b8f8fd8ec427cfce577b2592b551", size = 20813, upload-time = "2026-10-28T08:27:18.739Z" },
 ]
 
 [[package]]

@@ -42,6 +42,11 @@ video = [
   "opencv-python>=4.6",
   "pydmd>=0.4",         # Dynamic Mode Decomposition (modal extractor)
 ]
+# LSL recording and timing checks (HNA.acquisition, scripts/acquisition).
+acquisition = [
+  "pylsl>=1.16",
+  "pyxdf>=1.16",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

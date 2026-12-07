@@ -20,8 +20,9 @@ is written next to the JSON, with the count of dropped frames.
 Flicker between about 3 and 60 Hz can trigger seizures in people with
 photosensitive epilepsy. Screen participants before presenting these stimuli.
 
-Status: written against the PsychoPy 2023-2024 API and not yet run on a
-presentation computer. Check the timing log on the first run.
+Status: every paradigm except oddball and intermodulation has run in PsychoPy
+2025.1.1, in a window. Check the timing log on the first fullscreen run. For a
+recorded session with LSL timing streams use ``tagging_session.py``.
 """
 from __future__ import annotations
 
@@ -162,13 +163,20 @@ def build(win, P: dict, scale: float, args):
                 img.draw()
 
     elif kind == "radial_motion":
+        # 64 radial shifts drawn once as textures (RadialStim moved to a plugin in PsychoPy 2024)
         rad = P["radius_frac"] * H
-        stim = visual.RadialStim(win, tex="sqrXsqr", size=2 * rad, units="pix",
-                                 radialCycles=P["rings"], angularCycles=P["spokes"])
+        n_px, n_steps = 384, 64
+        g = (np.arange(n_px) - (n_px - 1) / 2) / (n_px / 2)
+        X, Y = np.meshgrid(g, g)
+        r, th = np.hypot(X, Y), np.arctan2(Y, X)
+        ang = np.sign(np.sin(P["spokes"] * th))
+        shifts = np.linspace(-P["amplitude_cycles"], P["amplitude_cycles"], n_steps)
+        stims = [visual.ImageStim(win, image=np.sign(np.sin(2 * np.pi * (P["rings"] * r - s))) * ang,
+                                  mask="circle", size=2 * rad, units="pix") for s in shifts]
 
         def draw(k):
-            stim.radialPhase = P["amplitude_cycles"] * np.sin(2 * np.pi * P["freq_hz"] * k / R)
-            stim.draw()
+            s = np.sin(2 * np.pi * P["freq_hz"] * k / R)
+            stims[int(round((s + 1) / 2 * (n_steps - 1)))].draw()
 
     elif kind == "oddball":
         if not (args.base and args.oddball):
