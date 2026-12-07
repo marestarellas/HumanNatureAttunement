@@ -97,8 +97,12 @@ def main() -> None:
                 except ValueError:
                     continue
                 if ev.get("ev") == "trial_start":
+                    extra = list(ev.get("audio_hz", [])) + list(ev.get("im_hz", []))
                     trials.setdefault(ev["trial"], dict(ft=[], fk=[])).update(
-                        freqs=ev["freqs_hz"], phases=ev["phases_rad"], refresh=ev["refresh_hz"])
+                        freqs=list(ev["freqs_hz"]) + extra, refresh=ev["refresh_hz"],
+                        phases=list(ev["phases_rad"]) + [0.0] * len(extra),
+                        gains=[1.0] * len(ev["freqs_hz"]) + [0.6] * len(ev.get("audio_hz", []))
+                        + [0.35] * len(ev.get("im_hz", [])))
                 elif ev.get("ev") == "trial_end":
                     flips_t.append(t)
                     flips_s.append(0.0)
@@ -136,8 +140,8 @@ def main() -> None:
                 nxt = np.where(ii + 1 < ft.size, ft[np.minimum(ii + 1, ft.size - 1)], ft[ii] + period)
                 frac = np.clip((tau[on] - ft[ii]) / np.minimum(nxt - ft[ii], 1.5 * period), 0.0, 1.0)
                 ts = (fk[ii] + frac) / tr["refresh"]
-                for f, ph in zip(tr["freqs"], tr["phases"]):
-                    x[on] += np.outer(np.sin(2 * np.pi * f * ts + ph), GAIN)
+                for f, ph, g in zip(tr["freqs"], tr["phases"], tr["gains"]):
+                    x[on] += np.outer(g * np.sin(2 * np.pi * f * ts + ph), GAIN)
         if args.photodiode_channel is not None:
             order = np.argsort(flips_t, kind="stable")
             ft, fs_ = np.asarray(flips_t)[order], np.asarray(flips_s)[order]
