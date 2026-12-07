@@ -283,6 +283,44 @@ def _check_tier_capabilities(tier: str, sky: Sky, camera: Camera) -> list:
 # Public entry point
 # ---------------------------------------------------------------------------
 
+_SCORE_SPECS = ("water", "sun", "sky", "camera")
+
+
+def _bind_score(score, water, sun, sky, camera, components):
+    """Return copies of the dataclasses with score tracks bound to their fields."""
+    import re
+    from dataclasses import replace, fields as dc_fields
+    specs = dict(water=water, sun=sun, sky=sky, camera=camera)
+    comps = list(components) if components else []
+    for tr in score.tracks:
+        tgt = tr.target
+        if tgt.startswith(("image.", "time.")):
+            continue
+        m = re.fullmatch(r"components\[(\d+)\]\.(weight|amplitude_m)", tgt)
+        if m:
+            i = int(m.group(1))
+            if i >= len(comps):
+                raise ValueError(f"{tgt}: the sea has {len(comps)} components.")
+            comps[i] = replace(comps[i], **{m.group(2): tr})
+            continue
+        head, _, name = tgt.partition(".")
+        if head == "wind":
+            raise ValueError(
+                f"{tgt}: wind fields set the ocean spectrum once per clip. "
+                "Use HNA.generation.sea.macros.wind_gusts, which moves the "
+                "wind-sea component and the foam.")
+        if head not in specs:
+            raise ValueError(f"unknown sea target {tgt!r}")
+        names = {f.name: f for f in dc_fields(specs[head])}
+        if name not in names:
+            raise ValueError(f"{tgt}: {head} has no field {name!r} "
+                             f"(fields: {sorted(names)})")
+        if isinstance(getattr(specs[head], name), (tuple, list, str)) or                 getattr(specs[head], name) is None:
+            raise ValueError(f"{tgt}: only numeric fields can follow a track.")
+        specs[head] = replace(specs[head], **{name: tr})
+    return specs["water"], specs["sun"], specs["sky"], specs["camera"], (comps or components)
+
+
 def synthesise(
     out_mp4: str,
     f_p_hz: Optional[float] = None,
@@ -304,6 +342,9 @@ def synthesise(
     audio_listener_xy: Tuple[float, float] = (0.0, 0.0),
     audio_sample_rate: int = 44100,
     mux_av: bool = True,
+    score=None,
+    regions: Optional[dict] = None,
+    codec: str = "h264",
 ) -> SynthResult:
     """
     Generate a sea-wave video clip with reproducible, parametric control.
@@ -332,6 +373,21 @@ def synthesise(
         Larger N = finer ripples; larger L = wider ocean tile (less repetition).
     progress : bool
         Print per-frame progress (Tier 1 only).
+    score : HNA.generation.Score, optional
+        Tracks that move parameters over time (Tier 1). Targets name a
+        dataclass field (``sun.intensity``, ``water.foam_coverage``,
+        ``camera.yaw_deg``), a component field
+        (``components[1].amplitude_m``, ``components[0].weight``) or an image
+        channel (``image.gain``, ``image.sky.contrast``, see
+        ``HNA.generation.channels``). ``HNA.generation.sea.macros`` builds
+        tracks for light, wind gusts and wave groups. With a score, a
+        ``<out_mp4>.score.json`` sidecar records the score and the settings.
+    regions : dict, optional
+        Masks for regional image channels, e.g. ``channels.horizon_masks``.
+    codec : str
+        'h264' (all-intra, default), 'h264_lossless', 'ffv1', 'h264_gop'
+        (ffmpeg) or 'mp4v' (OpenCV), see ``HNA.generation.video_io``.
+        Without ffmpeg, 'h264' falls back to 'mp4v' with a note.
     """
     out_mp4_p = Path(out_mp4)
     out_mp4_p.parent.mkdir(parents=True, exist_ok=True)
@@ -345,6 +401,23 @@ def synthesise(
     notes: list = []
     wind, f_p_used = _resolve_wind(wind, f_p_hz, notes)
     notes.extend(_check_tier_capabilities(tier, sky, camera))
+    if codec == "h264":
+        from ..video_io import ffmpeg_path
+        if ffmpeg_path() is None:
+            codec = "mp4v"
+            notes.append("ffmpeg not found: wrote mp4v (keyframe every 12 frames) "
+                         "in place of all-intra H.264.")
+    post_frame = None
+    if score is not None:
+        if tier != "numpy":
+            raise NotImplementedError("score= is implemented for tier='numpy'.")
+        water, sun, sky, camera, components = _bind_score(
+            score, water, sun, sky, camera, components)
+        from ..channels import FrameModulator
+        modulator = FrameModulator(score, regions)
+        if modulator:
+            post_frame = modulator.apply
+        notes.extend(score.check(fps))
 
     if tier == "numpy":
         comp_tuples = None
@@ -404,7 +477,17 @@ def synthesise(
             weights_at=weights_at,
             schedule_eval=evaluate_dataclass,
             progress=progress,
+            post_frame=post_frame,
+            codec=codec,
         )
+        if score is not None:
+            from ..score import write_sidecar
+            write_sidecar(out_mp4_p, score, generator="HNA.generation.sea",
+                          f_p_hz=f_p_hz, duration_s=duration_s, fps=fps,
+                          resolution=list(resolution), wind=wind, water=water,
+                          sun=sun, sky=sky, camera=camera,
+                          components=components, seed=seed, grid_N=grid_N,
+                          patch_L_m=patch_L_m, codec=codec)
 
         # ---- Optional: paired audio synthesis -------------------------------
         out_wav_path: Optional[str] = None

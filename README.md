@@ -102,20 +102,42 @@ Full-quality download (75 MB):
 
 ## Stimulus generation
 
-`HNA.generation` makes stimuli whose properties are set by parameters, so
-the same video features can be measured on footage with known values.
-`HNA.generation.sea` renders sea clips from an FFT ocean with a chosen
-peak wave frequency, several wave systems and parameters that change over
-time.
+`HNA.generation` makes stimuli whose properties follow chosen time series,
+so a property of the video (light, wind, waves, playback speed) can be
+coupled with respiration, heart rate and EEG against a known driver.
+
+A **driver** is the time series (a sinusoid, tagging tones, a breathing
+pacer, 1/f^beta noise, wind turbulence, keyframes or a recorded signal). A
+**score** binds drivers to parameters. The same score renders a synthetic
+sea, edits filmed footage, drives a presentation loop frame by frame, or
+exports per-frame values (`Score.save_csv`) for a game engine or
+TouchDesigner. Every render writes a `.score.json` sidecar.
 
 ```python
-from HNA.generation.sea import synthesise, validate_clip
-res = synthesise("sea_0p2Hz.mp4", f_p_hz=0.2, duration_s=60, fps=30)
-report = validate_clip("sea_0p2Hz.mp4", f_p_hz_target=0.2)
+from HNA.generation import Score, Sine, PowerLawNoise, WindTurbulence
+from HNA.generation.sea import synthesise, macros, WaveComponent
+from HNA.generation.channels import modulate_video
+from HNA.generation.validate import validate_track
+
+score = (Score(duration_s=120, fps=30)
+         .extend(macros.light(Sine(0.1), depth=0.25))                  # light at 6 cycles/min
+         .extend(macros.wind_gusts(WindTurbulence(duration_s=120))))  # gusts on the wind sea
+synthesise("sea.mp4", duration_s=120, fps=30, score=score, codec="h264",
+           components=[WaveComponent(f_p_hz=0.12, amplitude_m=0.7),
+                       WaveComponent(f_p_hz=0.5, direction_deg=50, amplitude_m=0.45)])
+validate_track("sea.mp4", score, "image.gain")    # r with the driver, peak at 0.1 Hz
+
+# The same kind of score on filmed footage: playback speed with a 1/f profile
+footage = Score(60, 30).add("time.speed", PowerLawNoise(beta=1, duration_s=60),
+                            base=1.0, depth=0.25, lo=0.3)
+modulate_video("filmed_sea.mp4", "filmed_sea_pink.mp4", footage)
 ```
 
-`scripts/generation/sea_examples.py` renders a gallery and measures each
-clip. The method is described in
+`scripts/generation/driver_examples.py` renders a gallery of driven clips
+and validates each. `HNA.modalities.video.fingerprint` summarises a clip by
+the body rhythms its light and motion can reach, and
+`scripts/corpus/fingerprint_corpus.py` compares a set of clips by
+category. The sea renderer is described in
 [`reports/wave_synthesis/wave_synthesis.tex`](reports/wave_synthesis/wave_synthesis.tex).
 
 ## Installation

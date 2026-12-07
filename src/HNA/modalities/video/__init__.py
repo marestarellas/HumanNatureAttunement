@@ -64,6 +64,7 @@ from .timestack import (
 # Temporal complexity & pipeline
 from .temporal_complexity import complexity_summary, windowed_complexity
 from .pipeline import VideoFeatures, quantify_video
+from .fingerprint import BANDS, fingerprint, band_profile, spectral_exponent
 
 
 __all__ = [
@@ -86,4 +87,5 @@ __all__ = [
     "complexity_summary", "windowed_complexity",
     # Pipeline
     "VideoFeatures", "quantify_video",
+    "BANDS", "fingerprint", "band_profile", "spectral_exponent",
 ]

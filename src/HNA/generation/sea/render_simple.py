@@ -109,7 +109,8 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
     # but cheaply approximate as a darkened water color)
     deep = np.asarray(water.water_color, dtype=np.float64)
     n_dot_l = np.clip((n * sun_dir).sum(axis=-1), 0.0, 1.0)[..., None]
-    diffuse = deep * (0.4 + 0.6 * n_dot_l)
+    # sky light (0.4) plus direct sun light, which scales with sun intensity
+    diffuse = deep * (0.4 + 0.6 * n_dot_l * sun_intensity)
 
     # Sun specular (Blinn-Phong, sharp)
     half = (sun_dir + v); half /= np.linalg.norm(half, axis=-1, keepdims=True) + 1e-12
@@ -122,7 +123,7 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
     # Foam: soft white wash where Jacobian collapsed
     f = np.clip(foam_intensity * water.foam_coverage * 1.6 - water.foam_threshold, 0.0, 1.0)
     foam_base = np.array([0.92, 0.94, 0.96], dtype=np.float64)[None, None, :]
-    foam_rgb = foam_base * (0.7 + 0.3 * n_dot_l)   # shape (H, W, 3)
+    foam_rgb = foam_base * (0.7 + 0.3 * n_dot_l * sun_intensity)   # shape (H, W, 3)
     out = water_rgb * (1 - f[..., None]) + foam_rgb * f[..., None]
 
     return np.clip(out, 0.0, 8.0)
@@ -221,9 +222,15 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
                  camera: "Camera",
                  weights_at=None,
                  schedule_eval=None,
-                 progress: bool = True) -> None:
+                 progress: bool = True,
+                 post_frame=None,
+                 codec: str = "h264") -> None:
     """
-    Render `n_frames` frames at `fps` to `out_mp4` (mp4v codec).
+    Render `n_frames` frames at `fps` to `out_mp4`.
+
+    `codec` is one of `HNA.generation.video_io.CODECS` ('mp4v' uses OpenCV,
+    the others ffmpeg). `post_frame(rgb, t)` -> rgb, optional, transforms
+    each rendered frame (image channels of a score).
 
     `weights_at(t)` -> list[float], optional
         Per-frame override of per-component weights. Length must equal
@@ -234,13 +241,11 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
         (water/sun/sky/camera) at each frame's time. If None, the
         dataclasses are used as-is for every frame.
     """
-    import cv2  # optional dependency: pip install humannatureattunement[video]
+
+    from ..video_io import VideoWriter
 
     W, H = resolution
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(str(out_mp4), fourcc, float(fps), (W, H))
-    if not writer.isOpened():
-        raise RuntimeError(f"Could not open writer for {out_mp4}")
+    writer = VideoWriter(out_mp4, float(fps), (W, H), codec=codec)
 
     t_start = time.time()
     try:
@@ -253,8 +258,9 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
             w_t = weights_at(t) if weights_at else None
             rgb = render_frame(ocean, t, cam_t, sun_t, sky_t, water_t,
                                resolution, weights=w_t)
-            bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
-            writer.write(bgr)
+            if post_frame is not None:
+                rgb = post_frame(rgb, t)
+            writer.write(rgb)
             if progress and (k % max(1, n_frames // 30) == 0 or k == n_frames - 1):
                 elapsed = time.time() - t_start
                 eta = (elapsed / max(k + 1, 1)) * (n_frames - k - 1)
@@ -262,6 +268,6 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
                                  f"  elapsed {elapsed:6.1f}s  eta {eta:6.1f}s")
                 sys.stdout.flush()
     finally:
-        writer.release()
+        writer.close()
         if progress:
             sys.stdout.write("\n")

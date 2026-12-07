@@ -4,6 +4,58 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.4.0 (2026-12)
+
+v0.4.0 adds drivers and scores, which move any stimulus parameter along a
+chosen time series, and a fingerprint of the coupling-relevant properties
+of a video.
+
+Added:
+- `HNA.generation.drivers`: `Sine`, `Square`, `Tones`, `Chirp`, `Pacer`,
+  `PowerLawNoise` (1/f^beta with a set exponent), `WindTurbulence`
+  (Kaimal gust spectrum), `Keyframes`, `Recorded`, and the combinators
+  `Sum`, `Product`, `Affine`, `Clip`, `Delay` (also `+`, `-`, `*`). Drivers
+  serialise to dicts and rebuild exactly. `ssvep_frequencies` and
+  `is_frame_locked` give frame-exact flicker frequencies.
+- `HNA.generation.score`: `Track` (driver to parameter) and `Score` (the
+  tracks of one stimulus), with per-frame CSV export for engines and
+  presentation software, aliasing and clipping checks, and JSON sidecars
+  written next to every render.
+- `HNA.generation.channels`: image tracks (`gain` and `warmth` in linear
+  light, `contrast`, `saturation`), for the whole frame or a masked region,
+  and the playback-speed track `time.speed`. `modulate_video` applies a
+  score to filmed footage. `FrameModulator.apply` transforms one frame, for
+  presentation loops.
+- `HNA.generation.validate`: `validate_track` reads a clip back and checks
+  correlation with the driver, spectral peaks at the driver frequencies and
+  the 1/f exponent.
+- `HNA.generation.video_io`: ffmpeg writer with all-intra H.264 (stimuli),
+  lossless H.264, FFV1 and preview presets.
+- `HNA.generation.sea`: `synthesise(score=..., regions=..., codec=...)`
+  binds tracks to light, foam, camera and wave-component heights, and
+  `sea.macros` builds tracks for light, sun, wind gusts, wave groups and
+  camera sway.
+- `HNA.modalities.video.fingerprint`: relative power of light and motion
+  signals in physiological bands, the breathing-band peak and its
+  stability, 1/f exponent, DFA, entropy, and spatial and motion
+  descriptors, per clip. `codec_peaks_hz` lists narrow frame-difference
+  peaks at fps/n, which flag compression rhythms in filmed footage.
+- Scripts `scripts/generation/driver_examples.py` (gallery with validation)
+  and `scripts/corpus/fingerprint_corpus.py` (fingerprints of a clip set,
+  compared by category).
+
+Changed:
+- Sea renderer: the direct-light part of the water and foam shading scales
+  with `Sun.intensity` (before, only glints and the sun disc did). Clips
+  with intensity 1 are unchanged. The presets `calm_morning` (1.1) and
+  `stormy` (0.6) render slightly brighter and darker water.
+- `synthesise` writes all-intra H.264 by default (`codec="h264"`, every
+  frame a keyframe), and falls back to OpenCV `mp4v` without ffmpeg. The
+  v0.3.0 default, `mp4v`, encodes a keyframe every 12 frames, and its
+  frame-difference energy pulses at fps/12 and harmonics (1.25 Hz and up
+  at 15 fps). Default x264 settings would pulse at 0.12 Hz at 30 fps (a
+  keyframe every 250 frames), so `h264_gop` is meant for previews only.
+
 ## v0.3.0 (2026-12)
 
 v0.3.0 adds stimulus generation. Every function present in v0.2.0 gives the

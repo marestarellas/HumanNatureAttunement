@@ -162,3 +162,120 @@ def test_sea_renders_and_reads_back(tmp_path):
                            include_modal=False, include_complexity=False)
     assert feats.timestack is not None
     assert np.isfinite(feats.timestack.dominant_freq_hz)
+
+
+# ---------------------------------------------------------------------------
+# Drivers, scores, channels (HNA.generation)
+# ---------------------------------------------------------------------------
+
+HAVE_CV2 = importlib.util.find_spec("cv2") is not None
+
+
+@pytest.mark.parametrize("beta", [0.0, 1.0, 2.0])
+def test_power_law_noise_has_requested_exponent(beta):
+    from HNA.generation import PowerLawNoise
+    from HNA.generation.validate import spectral_exponent
+    d = PowerLawNoise(beta=beta, duration_s=300, seed=1, f_lo_hz=0.01, f_hi_hz=5)
+    t, y = d.sample(30, 300)
+    assert abs(spectral_exponent(y, 30, 0.02, 4) - beta) < 0.1
+    assert abs(y.std() - 1) < 0.05
+
+
+def test_drivers_round_trip_through_json():
+    import json
+    from HNA.generation import Sine, PowerLawNoise, Pacer, Delay, Clip, driver_from_dict
+    d = Clip(0.5 * Sine(0.1) + Delay(PowerLawNoise(beta=1, duration_s=60, seed=2), lag_s=1)
+             - Pacer(0.15), lo=-2, hi=2)
+    d2 = driver_from_dict(json.loads(json.dumps(d.to_dict())))
+    t = np.linspace(0, 200, 1001)
+    assert np.array_equal(d(t), d2(t))
+    assert isinstance(d(3.0), float)
+
+
+def test_ssvep_frequencies_are_frame_locked():
+    from HNA.generation import ssvep_frequencies, is_frame_locked
+    fs = ssvep_frequencies(60, f_min=6)
+    assert {20.0, 15.0, 12.0, 10.0, 7.5, 6.0} <= set(fs)
+    assert all(is_frame_locked(f, 60) for f in fs)
+    assert not is_frame_locked(12.0, 30)
+
+
+def test_score_samples_saves_and_flags_problems(tmp_path):
+    from HNA.generation import Score, Sine, Square
+    sc = (Score(10, 30).add("image.gain", Sine(0.5), base=1, depth=0.2)
+          .add("image.sky.gain", Square(12), base=1, depth=0.1)
+          .add("sun.intensity", Sine(20.0), base=1, depth=0.5, lo=0.8))
+    df = sc.sample()
+    assert len(df) == 300 and list(df.columns[:2]) == ["t_s", "frame"]
+    warn = " ".join(sc.check())
+    assert "not frame-locked" in warn and "Nyquist" in warn and "clipped" in warn
+    p = sc.save(tmp_path / "s.json")
+    assert np.allclose(Score.load(p).sample().values, df.values)
+    sc.save_csv(tmp_path / "s.csv")
+    assert (tmp_path / "s.csv").exists()
+
+
+def test_frame_modulator_gain_acts_in_linear_light_and_in_regions():
+    from HNA.generation import Score, Constant
+    from HNA.generation.channels import FrameModulator, horizon_masks, srgb_to_linear
+    frame = np.full((40, 60, 3), 128, np.uint8)
+    regions = horizon_masks(60, 40, horizon_frac=0.5, feather_frac=1e-6)
+    sc = Score(1, 30).add("image.sky.gain", Constant(2.0))
+    out = FrameModulator(sc, regions).apply(frame, 0.0)
+    lin_in = srgb_to_linear(np.float32(128 / 255))
+    lin_top = srgb_to_linear(out[5, 5, 0] / 255.0)
+    assert abs(lin_top / lin_in - 2.0) < 0.02
+    assert np.array_equal(out[35], frame[35])
+    with pytest.raises(ValueError):
+        FrameModulator(Score(1, 30).add("image.trees.gain", Constant(1.0)), regions)
+
+
+def test_sea_score_rejects_wind_tracks():
+    from HNA.generation import Score, Sine
+    from HNA.generation.sea import synthesise
+    with pytest.raises(ValueError, match="wind_gusts"):
+        synthesise("unused.mp4", duration_s=1, fps=5, resolution=(16, 9), grid_N=16,
+                   progress=False, score=Score(1, 5).add("wind.speed_U10", Sine(0.1)))
+
+
+@pytest.mark.skipif(not HAVE_CV2, reason="needs opencv")
+def test_sea_score_moves_light_and_validates(tmp_path):
+    from HNA.generation import Score, Sine
+    from HNA.generation.sea import synthesise, macros
+    from HNA.generation.validate import validate_track
+    sc = Score(12, 10).extend(macros.sun(Sine(0.5), depth=0.6))
+    res = synthesise(str(tmp_path / "sun.mp4"), f_p_hz=0.2, duration_s=12, fps=10,
+                     resolution=(96, 54), grid_N=32, progress=False, score=sc)
+    v = validate_track(res.out_mp4, sc, "sun.intensity")
+    assert v["r"] > 0.5 and v["peaks"][0]["passed"]
+    assert (tmp_path / "sun.mp4.score.json").exists()
+
+
+@pytest.mark.skipif(not HAVE_CV2, reason="needs opencv")
+def test_modulate_video_retimes_footage(tmp_path):
+    from HNA.generation import Score, Constant
+    from HNA.generation.channels import modulate_video
+    from HNA.generation.video_io import VideoWriter, probe
+    src = tmp_path / "bar.mp4"
+    with VideoWriter(src, 10, (32, 16), codec="mp4v") as w:
+        for k in range(60):
+            f = np.zeros((16, 32, 3), np.uint8)
+            f[:, k % 32] = 255
+            w.write(f)
+    sc = Score(2.0, 10).add("time.speed", Constant(2.0))
+    r = modulate_video(src, tmp_path / "fast.mp4", sc, codec="mp4v")
+    assert r["n_frames"] == 20 and abs(r["source_used_s"] - 3.8) < 0.05
+    assert probe(tmp_path / "fast.mp4")["n_frames"] == 20
+    with pytest.raises(ValueError, match="needs source frame"):
+        modulate_video(src, tmp_path / "too_long.mp4", Score(5.0, 10).add("time.speed", Constant(2.0)),
+                       codec="mp4v")
+
+
+@pytest.mark.skipif(not HAVE_CV2, reason="video module needs opencv")
+def test_codec_peaks_finds_narrow_peaks_and_ignores_slopes():
+    from HNA.generation import PowerLawNoise
+    from HNA.modalities.video.fingerprint import codec_peaks
+    t, x = PowerLawNoise(beta=2, duration_s=60, seed=3, f_hi_hz=14.9, fs_hz=30).sample(30, 60)
+    assert codec_peaks(x, 30.0) == []
+    pulsed = x + 0.05 * (np.arange(t.size) % 3 == 0)      # P-frame every 3 frames
+    assert 10.0 in codec_peaks(pulsed, 30.0)
