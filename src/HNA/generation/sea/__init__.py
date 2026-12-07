@@ -345,6 +345,7 @@ def synthesise(
     score=None,
     regions: Optional[dict] = None,
     codec: str = "h264",
+    lod: bool = True,
 ) -> SynthResult:
     """
     Generate a sea-wave video clip with reproducible, parametric control.
@@ -388,6 +389,11 @@ def synthesise(
         'h264' (all-intra, default), 'h264_lossless', 'ffv1', 'h264_gop'
         (ffmpeg) or 'mp4v' (OpenCV), see ``HNA.generation.video_io``.
         Without ffmpeg, 'h264' falls back to 'mp4v' with a note.
+    lod : bool
+        Read slope and foam from an image pyramid at the level matched to
+        each pixel's footprint on the water (default
+        True). Distant water then shows a smooth surface and a glitter path in
+        place of aliased speckle. False reproduces the v0.3.0 point sampling.
     """
     out_mp4_p = Path(out_mp4)
     out_mp4_p.parent.mkdir(parents=True, exist_ok=True)
@@ -479,6 +485,7 @@ def synthesise(
             progress=progress,
             post_frame=post_frame,
             codec=codec,
+            lod=lod,
         )
         if score is not None:
             from ..score import write_sidecar

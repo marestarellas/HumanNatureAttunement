@@ -43,12 +43,54 @@ Added:
 - Scripts `scripts/generation/driver_examples.py` (gallery with validation)
   and `scripts/corpus/fingerprint_corpus.py` (fingerprints of a clip set,
   compared by category).
+- `HNA.generation.fire`: synthetic fire videos (presets `campfire`,
+  `fireplace`, `candle`). The flames puff at 1.5 / sqrt(D) Hz for a fuel bed
+  of diameter D (Cetegen and Ahmed 1993), with jitter that gives the
+  luminance spectrum a peak of finite width. Intensity, height, lean,
+  turbulence, puffing frequency and depth, colour temperature and sparks
+  can follow tracks (`fire.<field>`), and the fire light reaches the floor,
+  walls and logs frame by frame. `fire.macros` builds tracks for a breathing
+  glow, wind gusts and 1/f flicker.
+- `scripts/generation/fire_examples.py`: natural and driven fire clips,
+  validated, with their puffing frequencies and fingerprints.
+- `HNA.generation.trees`: trees moving in wind (presets `single_tree`,
+  `grove`, `canopy_closeup`). Each branch is a damped oscillator driven by
+  the wind force, so the crown sways at the trunk's natural frequency on
+  top of the gust spectrum. Kaimal gusts cross the scene at the wind speed.
+  Scores move `wind.speed_ms`, `wind.gust_ms`, `wind.turbulence`,
+  `wind.direction_deg`, `trees.freq_scale`, `trees.sway_gain`,
+  `leaves.flutter`, `sun.intensity` and the clouds, and image tracks act on
+  the regions `trees`, `sky` and `ground`. `trees.macros` gives
+  `wind_gusts`, `breathing_sway`, `gust_complexity` and `sunlight`.
+- `scripts/generation/tree_examples.py`: natural and driven tree clips,
+  read-back checks, fingerprints and a gallery.
+- `HNA.generation.tagging`: standard steady-state and frequency-tagging
+  paradigms (`Flicker`, `Checkerboard` pattern reversal, `MultiTarget`
+  with joint frequency-phase coding and the 40-target layout of the SSVEP
+  benchmark, `Hemifield`, `Intermodulation`, `RadialMotion`, `Oddball` fast
+  periodic stimulation). Sine tags are sampled at the refresh rate, on/off
+  tags are checked for frame locking, and `linear=True` pre-corrects for
+  the sRGB display curve. `render` writes lossless video with a JSON
+  sidecar and `validate` finds every tag in its region of the video.
+- `scripts/presentation/psychopy_tagging.py` draws the same paradigms live
+  in PsychoPy from their JSON, frame-locked, with optional LSL markers and
+  a timing log.
+- `scripts/generation/sea_views.py` renders the sea from eye level, a
+  cliff, a drone, straight down, toward a low sun and in a storm, and
+  `scripts/generation/tagging_examples.py` renders and checks every
+  tagging paradigm.
 
 Changed:
 - Sea renderer: the direct-light part of the water and foam shading scales
   with `Sun.intensity` (before, only glints and the sun disc did). Clips
   with intensity 1 are unchanged. The presets `calm_morning` (1.1) and
   `stormy` (0.6) render slightly brighter and darker water.
+- Sea renderer: slope and foam are read from an image pyramid of the wave
+  field, at the level matched to each pixel's footprint on the water, and the
+  slope variance filtered out widens the sun highlight
+  (`synthesise(lod=True)`, the default). Distant water shows a smooth
+  surface and a glitter path, where point sampling showed white speckle.
+  `lod=False` reproduces the v0.3.0 sampling.
 - `synthesise` writes all-intra H.264 by default (`codec="h264"`, every
   frame a keyframe), and falls back to OpenCV `mp4v` without ffmpeg. The
   v0.3.0 default, `mp4v`, encodes a keyframe every 12 frames, and its

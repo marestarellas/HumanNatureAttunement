@@ -12,6 +12,22 @@ engine or TouchDesigner.
   peak wave frequency ``f_p_hz`` sets the wave spectrum, scores move light,
   wind-driven waves, foam and camera, and paired audio can be rendered from
   the same wave field. ``sea.macros`` names tracks by what a viewer sees.
+- ``HNA.generation.trees``: procedural trees in wind. Every branch is a
+  damped oscillator loaded by the wind force, with natural frequencies from
+  the trunk (about 0.35 Hz) to the twigs (about 5 Hz), and leaves flutter
+  faster as the wind rises. Scores move wind speed, gusts, turbulence,
+  stiffness, leaf flutter, sunlight and clouds. ``trees.macros`` names
+  tracks by what a viewer sees.
+- ``HNA.generation.fire``: procedural fire (campfire, fireplace, candle).
+  Flames puff at 1.5 / sqrt(D) Hz for a fuel bed of diameter D, scores
+  move intensity, lean, turbulence, puffing and colour, and the fire
+  lights its surroundings frame by frame. ``fire.macros`` builds tracks
+  for a breathing glow, wind gusts and 1/f flicker.
+- ``HNA.generation.tagging``: standard steady-state and frequency-tagging
+  paradigms (flicker, pattern reversal, multi-target SSVEP with joint
+  frequency-phase coding, hemifield tagging, intermodulation, radial
+  motion, fast periodic oddball), rendered offline or drawn live by
+  ``scripts/presentation/psychopy_tagging.py``.
 - ``HNA.generation.channels``: image tracks (gain, warmth, contrast,
   saturation, whole frame or regional) and playback speed, for rendered
   or filmed video.

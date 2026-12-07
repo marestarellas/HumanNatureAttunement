@@ -133,8 +133,27 @@ footage = Score(60, 30).add("time.speed", PowerLawNoise(beta=1, duration_s=60),
 modulate_video("filmed_sea.mp4", "filmed_sea_pink.mp4", footage)
 ```
 
+`HNA.generation.tagging` holds the standard steady-state paradigms: disk
+or full-field flicker, checkerboard pattern reversal, multi-target SSVEP
+(including the 40-target joint frequency-phase layout), hemifield tagging
+for attention, intermodulation of two image halves, radial motion (SSMVEP)
+and fast periodic oddball sequences. Each renders losslessly at the display
+refresh rate and reads back with `tagging.validate`, and
+`scripts/presentation/psychopy_tagging.py` draws the same paradigm live in
+PsychoPy from its JSON.
+
+```python
+from HNA.generation import tagging
+
+stim = tagging.MultiTarget(freqs_hz=(7.5, 8.57, 10, 12), refresh_hz=60)
+tagging.render(stim, "targets.mkv", duration_s=20)    # FFV1 + .tagging.json
+tagging.validate(stim, "targets.mkv")                 # peak and SNR per target
+```
+
 `scripts/generation/driver_examples.py` renders a gallery of driven clips
-and validates each. `HNA.modalities.video.fingerprint` summarises a clip by
+and validates each, `scripts/generation/sea_views.py` renders the sea from
+several viewpoints (eye level, cliff, drone, top-down, low sun, storm), and
+`scripts/generation/tagging_examples.py` renders every tagging paradigm. `HNA.modalities.video.fingerprint` summarises a clip by
 the body rhythms its light and motion can reach, and
 `scripts/corpus/fingerprint_corpus.py` compares a set of clips by
 category. The sea renderer is described in

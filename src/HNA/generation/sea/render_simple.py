@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 import time
-from typing import Tuple, TYPE_CHECKING
+from typing import Optional, Tuple, TYPE_CHECKING
 
 import numpy as np
 
@@ -84,14 +84,21 @@ def _sky_color(ray_dir: np.ndarray, sky: "Sky", sun_dir: np.ndarray,
 # Water shading
 # ---------------------------------------------------------------------------
 
+_SPEC_EXP = 220.0
+
+
 def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
                  foam_intensity: np.ndarray, water: "WaterSpec",
                  sun_dir: np.ndarray, sun_color: np.ndarray, sun_intensity: float,
-                 sky: "Sky") -> np.ndarray:
+                 sky: "Sky", slope_var_extra: Optional[np.ndarray] = None) -> np.ndarray:
     """
     Vectorised water shading: deep water color + Schlick-Fresnel blend
     with the reflected sky + sun specular highlight + foam.
     All array shapes broadcast.
+
+    ``slope_var_extra`` (per pixel) is the slope variance of the waves
+    smaller than the pixel footprint. It widens the sun highlight into the
+    broad glitter path seen on distant water, at constant reflected energy.
     """
     n = normal
     v = -ray_dir                                         # view direction (away from surface)
@@ -114,7 +121,14 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
 
     # Sun specular (Blinn-Phong, sharp)
     half = (sun_dir + v); half /= np.linalg.norm(half, axis=-1, keepdims=True) + 1e-12
-    spec_factor = np.clip((n * half).sum(axis=-1), 0.0, 1.0) ** 220
+    n_dot_h = np.clip((n * half).sum(axis=-1), 0.0, 1.0)
+    if slope_var_extra is None:
+        spec_factor = n_dot_h ** _SPEC_EXP
+    else:
+        # Blinn-Phong exponent s and Beckmann roughness m^2 = 2 / (s + 2)
+        m2 = 2.0 / (_SPEC_EXP + 2.0) + np.maximum(slope_var_extra, 0.0)
+        s_eff = 2.0 / m2 - 2.0
+        spec_factor = n_dot_h ** s_eff * ((s_eff + 2.0) / (_SPEC_EXP + 2.0))
     spec = spec_factor[..., None] * sun_color * sun_intensity * 6.0
 
     # Composite water = (1-F)*diffuse + F*sky_refl + spec
@@ -133,17 +147,82 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
 # Single-frame render
 # ---------------------------------------------------------------------------
 
+_K5 = (1 / 16, 4 / 16, 6 / 16, 4 / 16, 1 / 16)
+
+
+def _mip_stack(state, N: int, n_levels: int):
+    """Image pyramid of slope and foam on the periodic wave field.
+
+    Level k holds the field filtered with a 5-tap binomial kernel k times and
+    decimated by 2 each time (N / 2**k samples a side, wrapping at the tile
+    edge). Returns the list of (3, Nk, Nk) levels (grad_x, grad_y, foam) and
+    the slope variance each level has lost.
+    """
+    lv = np.stack([state.grad_x, state.grad_y, state.foam]).astype(np.float32)
+    levels = [lv]
+    for _ in range(n_levels):
+        if levels[-1].shape[-1] < 8:
+            break
+        f = levels[-1]
+        g = sum(w * np.roll(f, s, axis=-1) for s, w in zip(range(-2, 3), _K5))
+        g = sum(w * np.roll(g, s, axis=-2) for s, w in zip(range(-2, 3), _K5))
+        levels.append(np.ascontiguousarray(g[:, ::2, ::2]))
+    var = np.array([float((l[0] ** 2 + l[1] ** 2).mean()) for l in levels])
+    return levels, np.maximum(var[0] - var, 0.0)
+
+
+def _sample_lod(ocean, stacks, wx, wy, level):
+    """Bilinear in space, linear across pyramid levels (trilinear lookup)."""
+    levels, lost = stacks
+    L = ocean.L
+    K = len(levels) - 1
+    level = np.clip(level, 0.0, float(K))
+    l0 = np.floor(level).astype(np.int32)
+    fl = (level - l0).astype(np.float32)
+    l1 = np.minimum(l0 + 1, K)
+    out = np.zeros((3,) + np.shape(wx), np.float32)
+    u = (np.asarray(wx) % L) / L
+    v = (np.asarray(wy) % L) / L
+    for k, f in enumerate(levels):
+        w = np.where(l0 == k, 1.0 - fl, 0.0) + np.where(l1 == k, fl, 0.0)
+        sel = w > 0
+        if not sel.any():
+            continue
+        Nk = f.shape[-1]
+        gx_ = u[sel] * Nk
+        gy_ = v[sel] * Nk
+        i0 = np.floor(gx_).astype(np.int32) % Nk
+        j0 = np.floor(gy_).astype(np.int32) % Nk
+        i1 = (i0 + 1) % Nk
+        j1 = (j0 + 1) % Nk
+        fx = gx_ - np.floor(gx_)
+        fy = gy_ - np.floor(gy_)
+        val = ((1 - fx) * (1 - fy) * f[:, j0, i0] + fx * (1 - fy) * f[:, j0, i1]
+               + (1 - fx) * fy * f[:, j1, i0] + fx * fy * f[:, j1, i1])
+        out[:, sel] += w[sel] * val
+    lost_px = (1 - fl) * lost[l0] + fl * lost[l1]
+    return out[0], out[1], out[2], lost_px
+
+
 def render_frame(ocean: "FFTOcean", t: float,
                  camera: "Camera", sun: "Sun", sky: "Sky",
                  water: "WaterSpec", resolution: Tuple[int, int],
                  max_distance_m: float = 4000.0,
                  march_iters: int = 2,
-                 weights: list = None) -> np.ndarray:
+                 weights: list = None,
+                 lod: bool = True,
+                 lod_levels: int = 6) -> np.ndarray:
     """
     Render one frame at time `t` (seconds). Returns an HxWx3 uint8 RGB image.
 
     `weights` (length = ocean.n_components) overrides the per-component
     weights for this frame -- enables time-varying amplitude envelopes.
+
+    With `lod` (default), slope and foam are read from an image pyramid of
+    the ocean state at the level matched to each pixel's footprint on the
+    water, and the slope variance filtered out widens the sun highlight.
+    Distant water then shows a smooth surface and a glitter path, where
+    point sampling gives white speckle (aliased short waves and foam).
     """
     W, H = resolution
     forward, right, up = _camera_basis(camera.yaw_deg, camera.pitch_deg)
@@ -182,6 +261,17 @@ def render_frame(ocean: "FFTOcean", t: float,
         hit_y = cam_pos[1] + t_hit * rd[..., 1]
 
     h_s, gx_s, gy_s, foam_s = ocean.sample(state, hit_x, hit_y)
+    slope_extra = None
+    if lod:
+        # Pixel footprint on the water, in grid cells: distance x pixel angle,
+        # stretched along the view direction by the grazing angle.
+        pix_ang = 2.0 * np.tan(np.deg2rad(camera.fov_deg) / 2.0) / H
+        foot_m = t_hit * pix_ang / np.maximum(-rz, 1e-3)
+        # pyramid level k has an effective Gaussian width of about 0.58 * 2**k cells
+        cells = foot_m / (ocean.L / ocean.N)
+        level = np.log2(np.maximum(0.6 * cells, 1.0))
+        stacks = _mip_stack(state, ocean.N, lod_levels)
+        gx_s, gy_s, foam_s, slope_extra = _sample_lod(ocean, stacks, hit_x, hit_y, level)
     # Surface normal n = normalize((-dh/dx, -dh/dy, 1))
     nv = np.stack([-gx_s, -gy_s, np.ones_like(h_s)], axis=-1)
     nv /= np.linalg.norm(nv, axis=-1, keepdims=True) + 1e-12
@@ -195,7 +285,7 @@ def render_frame(ocean: "FFTOcean", t: float,
         hit_xyz=np.stack([hit_x, hit_y, h_s], axis=-1),
         ray_dir=rd, normal=nv, foam_intensity=foam_s,
         water=water, sun_dir=sun_dir, sun_color=sun_color,
-        sun_intensity=sun.intensity, sky=sky)
+        sun_intensity=sun.intensity, sky=sky, slope_var_extra=slope_extra)
 
     img_sky = _sky_color(rd, sky, sun_dir, sun_color, sun.intensity)
 
@@ -224,7 +314,8 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
                  schedule_eval=None,
                  progress: bool = True,
                  post_frame=None,
-                 codec: str = "h264") -> None:
+                 codec: str = "h264",
+                 lod: bool = True) -> None:
     """
     Render `n_frames` frames at `fps` to `out_mp4`.
 
@@ -257,7 +348,7 @@ def render_video(ocean: "FFTOcean", out_mp4: str, n_frames: int, fps: float,
             water_t = schedule_eval(water, t) if schedule_eval else water
             w_t = weights_at(t) if weights_at else None
             rgb = render_frame(ocean, t, cam_t, sun_t, sky_t, water_t,
-                               resolution, weights=w_t)
+                               resolution, weights=w_t, lod=lod)
             if post_frame is not None:
                 rgb = post_frame(rgb, t)
             writer.write(rgb)
