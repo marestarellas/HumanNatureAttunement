@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hna-pilot"
-version = "1.0.0"
+version = "1.0.1"
 description = "HNA pilot study (n=5, sea-coast field recordings): preprocessing, coupling analyses, stats and reports."
 readme = "README.md"
 requires-python = "==3.12.*"
@@ -13,7 +13,7 @@ license = { text = "MIT" }
 dependencies = [
   # HNA toolbox, pinned to a release tag. Change the tag only on purpose,
   # then rerun scripts/reproduce_pilot.py and compare against the reference run.
-  "humannatureattunement @ git+https://github.com/marestarellas/HumanNatureAttunement.git@v0.2.0",
+  "humannatureattunement @ git+https://github.com/marestarellas/HumanNatureAttunement.git@v0.5.0",
   "numpy",
   "pandas",
   "scipy",

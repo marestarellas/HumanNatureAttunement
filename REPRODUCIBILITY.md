@@ -9,17 +9,19 @@ out of the toolbox repository.
 | What | Version |
 |---|---|
 | Pilot results | `pilot-v1.0`, tag on `marestarellas/HumanNatureAttunement` (commit `d59b6f0`), the last state where pilot and toolbox shared one repository |
-| Pilot package | `hna-pilot` 1.0.0 (this repository), the same analyses with the pilot-specific code in `src/hna_pilot` |
-| Toolbox | `humannatureattunement` v0.2.0, installed from its git tag |
+| Pilot package | `hna-pilot` 1.0.1 (this repository), the same analyses with the pilot-specific code in `src/hna_pilot` |
+| Toolbox | `humannatureattunement` v0.5.0, installed from its git tag (v0.2.0 until `hna-pilot` 1.0.0) |
 | Python | 3.12 |
 | Main packages | numpy 2.4.6, scipy 1.18.0, pandas 2.3.3, mne 1.12.1, neurokit2 0.2.13, scikit-learn 1.9.0, statsmodels 0.14.6 |
 
 `uv.lock` pins every package, and the `constraint-dependencies` in
 `pyproject.toml` hold the 46 packages of the `pilot-v1.0` environment at
 their exact versions. `uv sync` therefore rebuilds that environment, with
-toolbox v0.2.0 in place of the toolbox at `pilot-v1.0` (tagged `v0.1.0`).
-The two toolbox versions differ only by the removal of the pilot code,
-which now lives in `hna_pilot` with unchanged function bodies.
+toolbox v0.5.0 in place of the toolbox at `pilot-v1.0` (tagged `v0.1.0`).
+Toolbox v0.2.0 differs from `v0.1.0` only by the removal of the pilot code,
+which now lives in `hna_pilot` with unchanged function bodies. Toolbox
+v0.5.0 keeps the function files the pilot imports identical to v0.2.0 and
+adds new modules beside them.
 
 ## Rebuilding the results
 
@@ -65,6 +67,16 @@ date, and 11 PNGs whose scatter points used unseeded jitter
 (`compare_hrv_audio_coupling.py`, `time_resolved_coupling.py`). Those two
 scripts now seed the jitter and give identical PNGs on repeated runs.
 Run B took 58 minutes.
+
+**Run C, toolbox v0.5.0.** A clone of this package at commit `a0d5f69`
+with toolbox v0.5.0 (commit `20a8381`) installed in place of v0.2.0, all
+40 steps in one invocation on 2026-12-07 from the same raw recordings,
+with `--slim-mb 50`. Run C equals Run A in every data file, with identical
+bytes in all 268 CSV, JSON and NPY files. The same 48 figure files differ
+from Run A as in Run B. 33 of the 37 PDFs are identical once the creation
+date is removed. The 11 PNGs and the 4 PDFs of the time-resolved figures
+show the same points at shifted horizontal jitter positions, because Run A
+predates the seeded jitter.
 
 ## Tracked result tables
 

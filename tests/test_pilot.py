@@ -15,7 +15,7 @@ from hna_pilot.conditions import CONDITION_COLORS, CONDITION_ORDER, extract_cond
 from hna_pilot.triggers import annotate_conditions, find_last_high_indices
 
 ROOT = Path(__file__).resolve().parents[1]
-PINNED_TOOLBOX = "v0.2.0"
+PINNED_TOOLBOX = "v0.5.0"
 
 
 def test_toolbox_is_the_pinned_release():

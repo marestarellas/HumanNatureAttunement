@@ -16,7 +16,7 @@ respiration belt and the on-site audio.
 
 The coupling methods come from the HNA toolbox
 ([marestarellas/HumanNatureAttunement](https://github.com/marestarellas/HumanNatureAttunement)),
-installed at a pinned release (`v0.2.0`, see `pyproject.toml`). Work on the
+installed at a pinned release (`v0.5.0`, see `pyproject.toml`). Work on the
 toolbox therefore leaves these results unchanged until this repository moves
 to a newer release on purpose.
 
@@ -48,7 +48,7 @@ data/                   recordings and processed tables (gitignored)
 ```bash
 git clone https://github.com/marestarellas/sea-project-pilot.git
 cd sea-project-pilot
-uv sync                 # Python 3.12, toolbox v0.2.0 and the exact package versions in uv.lock
+uv sync                 # Python 3.12, toolbox v0.5.0 and the exact package versions in uv.lock
 uv run pytest           # fast checks of the pilot package and config
 ```
 
