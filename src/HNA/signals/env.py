@@ -45,7 +45,8 @@ from .audio import NoAudioTrack
 
 __all__ = ["describe", "register_describer", "list_describers", "describe_audio",
            "describe_video", "from_score", "profile", "fingerprint", "fingerprint_audio",
-           "fingerprint_video", "register_fingerprint", "describe_folder", "modality_of"]
+           "fingerprint_video", "fingerprint_regions", "register_fingerprint", "describe_folder",
+           "modality_of"]
 
 _DESCRIBERS: Dict[str, Tuple[Callable, Tuple[str, ...]]] = {}
 _FINGERPRINTS: Dict[str, Callable] = {}
@@ -113,13 +114,44 @@ def describe_audio(path, envelopes: bool = True, descriptors: bool = True,
     return out
 
 
-@register_describer("video", extensions=(".mp4", ".mov", ".mkv", ".avi", ".webm"))
-def describe_video(path, **params) -> Dict[str, Signal]:
-    """Light, motion and texture signals of a video (``HNA.modalities.video.quantify_video``)."""
-    from ..modalities.video import quantify_video
-    vf = quantify_video(str(path), **params)
-    return {k: Signal(np.asarray(v, float), vf.fs, name=k, modality="video", meta={"path": str(path)})
-            for k, v in vf.signals.items()}
+_REGION_ARGS = ("regions", "grid", "patch_frac", "patch_px")
+
+
+@register_describer("video", extensions=(".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v", ".mpg",
+                                         ".mpeg", ".mts", ".m2ts", ".ogv", ".wmv"))
+def describe_video(path, regions=None, grid=None, patch_frac=None, patch_px=None,
+                   whole: bool = True, region_params: Optional[dict] = None, **params) -> Dict[str, Signal]:
+    """Signals of a video.
+
+    ``whole``: light, motion and texture of the whole frame
+    (``HNA.modalities.video.quantify_video``, ``params`` go to it).
+
+    With one of ``grid=(rows, cols)``, ``patch_frac``, ``patch_px`` or
+    ``regions={name: box or mask}``: per-region time courses from
+    ``HNA.modalities.video.regions.region_signals``, as Signals named
+    ``region.luminance``, ``region.contrast``, ``region.saturation``,
+    ``region.frame_diff`` and ``region.flow_mag``. Each has one channel per
+    region (``sig.channel("sky")``, ``sig.channel("r0c2")``), and its ``meta``
+    holds the boxes and the grid shape. ``region_params`` go to
+    ``region_signals`` (``target_long``, ``flow``, ``include_frame``, ...).
+    """
+    out: Dict[str, Signal] = {}
+    meta = {"path": str(path)}
+    by_region = any(a is not None for a in (regions, grid, patch_frac, patch_px))
+    if whole or not by_region:
+        from ..modalities.video import quantify_video
+        vf = quantify_video(str(path), **params)
+        out.update({k: Signal(np.asarray(v, float), vf.fs, name=k, modality="video", meta=meta)
+                    for k, v in vf.signals.items()})
+    if by_region:
+        from ..modalities.video.regions import region_signals
+        rr = region_signals(str(path), regions=regions, grid=grid, patch_frac=patch_frac,
+                            patch_px=patch_px, **(region_params or {}))
+        rmeta = dict(meta, boxes=rr.boxes, grid_shape=rr.grid_shape, image_size=rr.image_size)
+        for k, v in rr.signals.items():
+            out[f"region.{k}"] = Signal(v, rr.fs, name=f"region.{k}", modality="video",
+                                        channels=tuple(rr.names), meta=rmeta)
+    return out
 
 
 def from_score(score, fps: Optional[float] = None) -> Dict[str, Signal]:
@@ -225,6 +257,43 @@ def fingerprint_video(path, audio_track: bool = True, **params) -> dict:
     return out
 
 
+def fingerprint_regions(path, regions=None, grid=None, patch_frac=None, patch_px=None,
+                        measures: Tuple[str, ...] = ("luminance", "frame_diff", "flow_mag"),
+                        window_s: float = 30.0, complexity: bool = False, **region_params):
+    """One row per region of a video, as a DataFrame.
+
+    Each row holds the region name, its box (``x0``, ``y0``, ``x1``, ``y1`` in
+    fractions of the frame, and ``row``, ``col`` for a grid), the time mean
+    and SD of every measure, and the ``profile`` of each measure in
+    ``measures`` under keys such as ``frame_diff.beta`` or
+    ``luminance.breathing_peak_hz``. Region arguments are those of
+    ``HNA.modalities.video.regions.region_signals``.
+    """
+    import pandas as pd
+    from ..modalities.video.regions import region_signals
+    rr = region_signals(str(path), regions=regions, grid=grid, patch_frac=patch_frac,
+                        patch_px=patch_px, **region_params)
+    n = len(next(iter(rr.signals.values())))
+    rows = []
+    for i, name in enumerate(rr.names):
+        row: dict = dict(path=str(path), region=name, duration_s=n / rr.fs, fps=rr.fs)
+        box = rr.boxes[name]
+        if box is not None:
+            row.update(x0=box[0], y0=box[1], x1=box[2], y1=box[3])
+        if rr.grid_shape is not None and i < rr.grid_shape[0] * rr.grid_shape[1]:
+            row.update(row=i // rr.grid_shape[1], col=i % rr.grid_shape[1])
+        for m, v in rr.signals.items():
+            row[f"mean.{m}"] = float(np.nanmean(v[:, i]))
+            row[f"sd.{m}"] = float(np.nanstd(v[:, i]))
+        for m in measures:
+            if m in rr.signals:
+                for k, val in profile(rr.signals[m][:, i], rr.fs, window_s=window_s,
+                                      complexity=complexity).items():
+                    row[f"{m}.{k}"] = val
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def fingerprint(path, modality: Optional[str] = None, **params) -> dict:
     """Summary row of an environmental file, by its modality."""
     modality = modality or modality_of(path)
@@ -234,6 +303,15 @@ def fingerprint(path, modality: Optional[str] = None, **params) -> dict:
     row = _FINGERPRINTS[modality](path, **params)
     row["modality"] = modality
     return row
+
+
+def _region_rows(args):
+    path, extra, region_kw = args
+    try:
+        rows = fingerprint_regions(path, **region_kw).to_dict("records")
+    except Exception as e:
+        rows = [{"path": str(path), "error": f"{type(e).__name__}: {e}"[:300]}]
+    return [dict(r, **extra) for r in rows]
 
 
 def _fp_row(args):
@@ -251,7 +329,7 @@ def _fp_row(args):
 
 def describe_folder(source, out=None, pattern: str = "**/*", workers: int = 1,
                     params: Optional[dict] = None, progress: bool = False,
-                    modality: Optional[str] = None):
+                    modality: Optional[str] = None, by_region: Optional[dict] = None):
     """One summary row per environmental file, as a DataFrame.
 
     ``source`` is a folder (every file under it whose extension has a
@@ -264,7 +342,10 @@ def describe_folder(source, out=None, pattern: str = "**/*", workers: int = 1,
     ``{"video": {"target_long": 160}}``. ``workers`` above 1 runs files in
     separate processes. ``out`` writes the table as CSV. ``modality`` applies
     one fingerprint to every file, for example ``"audio"`` to summarise only
-    the sound tracks of a folder of videos. A file that fails
+    the sound tracks of a folder of videos. ``by_region`` switches to one row
+    per region of each video, with the arguments of ``fingerprint_regions``,
+    for example ``{"grid": (4, 4)}`` or ``{"patch_frac": 0.25}`` or
+    ``{"regions": {"sky": (0, 0, 1, 0.4)}}``. A file that fails
     keeps its row, with the message in the ``error`` column.
     """
     import pandas as pd
@@ -284,8 +365,31 @@ def describe_folder(source, out=None, pattern: str = "**/*", workers: int = 1,
         extras = [{"clip": p.stem} for p in paths]
     if not paths:
         raise FileNotFoundError(f"no environmental file found in {source}")
-    jobs = [(str(p), e, params, modality) for p, e in zip(paths, extras)]
     rows = []
+    if by_region is not None:
+        keep = [(p, e) for p, e in zip(paths, extras) if modality_of(p) == "video"]
+        rjobs = [(str(p), e, dict(by_region)) for p, e in keep]
+        if workers > 1:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(workers) as pool:
+                results = pool.map(_region_rows, rjobs)
+                for i, r in enumerate(results):
+                    rows.extend(r)
+                    if progress:
+                        print(f"[{i + 1}/{len(rjobs)}] {Path(rjobs[i][0]).name}", flush=True)
+        else:
+            for i, job in enumerate(rjobs):
+                rows.extend(_region_rows(job))
+                if progress:
+                    print(f"[{i + 1}/{len(rjobs)}] {Path(job[0]).name}", flush=True)
+        df = pd.DataFrame(rows)
+        front = [c for c in ("clip", "category", "region", "row", "col", "duration_s", "fps") if c in df.columns]
+        df = df[front + [c for c in df.columns if c not in front]]
+        if out is not None:
+            Path(out).parent.mkdir(parents=True, exist_ok=True)
+            df.to_csv(out, index=False)
+        return df
+    jobs = [(str(p), e, params, modality) for p, e in zip(paths, extras)]
     if workers > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(workers) as pool:

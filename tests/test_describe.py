@@ -109,3 +109,82 @@ def test_runner_tags_follow_the_protocol_table():
     assert tags_of(P) == (TAGS_OF["multitarget"](P), [0.0, 1.0, 2.0])
     assert tags_of({"kind": "flicker", "target": {"freq_hz": 15.0}}) == ([15.0], [0.0])
     assert tags_of({"kind": "frames"}) == ([], [])
+
+
+def _moving_clip(path, n=90, fps=30.0, w=160, h=96):
+    """Top half flickers at 3 Hz, bottom half carries a drifting texture."""
+    import cv2
+    rng = np.random.default_rng(0)
+    tex = cv2.GaussianBlur((rng.random((h, w * 3)) * 255).astype(np.uint8), (0, 0), 2)
+    vw = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+    for k in range(n):
+        f = np.zeros((h, w), np.uint8)
+        f[: h // 2] = int(127 + 100 * np.sin(2 * np.pi * 3 * k / fps))
+        f[h // 2:] = tex[h // 2:, 2 * k: 2 * k + w]
+        vw.write(cv2.cvtColor(f, cv2.COLOR_GRAY2BGR))
+    vw.release()
+    return path
+
+
+def test_region_signals_separate_parts_of_the_frame(tmp_path):
+    from HNA.modalities.video import region_signals
+    from HNA.signals import fingerprint_regions
+    clip = _moving_clip(tmp_path / "two.mp4")
+    rr = region_signals(clip, regions={"top": (0, 0, 1, 0.5), "bottom": (0, 0.5, 1, 1)}, target_long=160)
+    top, bottom = rr.names.index("top"), rr.names.index("bottom")
+    lum = rr.signals["luminance"]
+    assert lum[:, top].std() > 10 * lum[:, bottom].std()            # the flicker is in the top half
+    flow = rr.signals["flow_mag"][5:]
+    assert flow[:, bottom].mean() == pytest.approx(2.0, abs=0.3)      # the texture drifts 2 px per frame
+    assert flow[:, bottom].mean() > 2 * flow[:, top].mean()
+    grid = region_signals(clip, grid=(2, 4), target_long=160, flow=False)
+    assert grid.grid_shape == (2, 4) and grid.signals["luminance"].shape == (90, 8)
+    assert grid.map("luminance").shape == (2, 4)
+    tiles = region_signals(clip, patch_frac=0.5, target_long=160, flow=False)
+    assert tiles.grid_shape == (2, 3)                                 # 48 px tiles on 160 x 96
+    assert region_signals(clip, patch_px=24, target_long=160, flow=False).grid_shape == (4, 6)
+    moving = np.tile([[0.0, 0.0, 0.5, 0.5]], (90, 1))
+    mask = np.zeros((96, 160), bool)
+    mask[:48] = True
+    mm = region_signals(clip, regions={"gaze": moving, "mask": mask}, target_long=160, flow=False)
+    assert np.allclose(mm.signals["luminance"][:, 1], lum[:, top], atol=0.02)
+    with pytest.raises(ValueError):
+        region_signals(clip, grid=(2, 2), patch_px=10)
+    sigs = describe(clip, grid=(2, 2), whole=False, region_params={"flow": False, "target_long": 160})
+    assert sigs["region.luminance"].channel("r0c0").data.shape == (90,)
+    df = fingerprint_regions(clip, grid=(2, 2), flow=False, target_long=160, window_s=2)
+    assert list(df["region"]) == ["r0c0", "r0c1", "r1c0", "r1c1"] and {"row", "col", "x0", "luminance.beta"} <= set(df)
+    table = describe_folder(tmp_path, by_region={"grid": (1, 2), "flow": False, "window_s": 2})
+    assert len(table) == 2 and set(table["clip"]) == {"two"}
+
+
+def test_shared_scene_targets_scale_the_scene_setting():
+    from HNA.generation import Score, Sine, trees
+    from HNA.generation.scenes import SHARED_TARGETS, list_scenes, resolve_score, scene_info
+    for name in list_scenes():
+        assert {"light.intensity", "motion.turbulence"} <= set(scene_info(name).shared) <= set(SHARED_TARGETS)
+    score = (Score(10, 30).add("wind.strength", Sine(0.2), base=1.0, depth=0.5, lo=0.2)
+             .add("trees.freq_scale", Sine(0.1), base=1.0, depth=0.1))
+    out, notes = resolve_score("trees", score, preset_name="grove")
+    speed = trees.preset("grove", 0)["wind"].speed_ms
+    tr = out["wind.speed_ms"]
+    assert (tr.base, tr.depth, tr.lo, tr.label) == (speed, 0.5 * speed, 0.2 * speed, "wind.strength")
+    assert out["trees.freq_scale"].depth == 0.1 and len(notes) == 1
+    assert score["wind.strength"].base == 1.0                       # the given score is left as it was
+    with pytest.raises(ValueError, match="no shared target"):
+        resolve_score("sea", Score(5, 30).add("wind.strength", Sine(0.2), base=1.0))
+    both = Score(5, 30).add("light.intensity", Sine(0.2), base=1.0).add("sun.intensity", Sine(0.3), base=1.0)
+    with pytest.raises(ValueError, match="same parameter"):
+        resolve_score("sea", both)
+
+
+def test_shared_light_target_moves_the_fire(tmp_path):
+    from HNA.generation import Score, Sine
+    from HNA.generation.scenes import render_scene
+    from HNA.modalities.video import region_signals
+    score = Score(6, 30).add("light.intensity", Sine(0.5), base=1.0, depth=0.4)
+    r = render_scene("fire", tmp_path / "fire.mp4", duration_s=6, fps=30, resolution=(160, 90), score=score)
+    assert any("fire.brightness" in n for n in r.notes)
+    lum = region_signals(r.out, regions={"all": (0, 0, 1, 1)}, flow=False).signals["luminance"][:, 0]
+    drive = np.sin(2 * np.pi * 0.5 * np.arange(lum.size) / 30)
+    assert np.corrcoef(drive, lum)[0, 1] > 0.5

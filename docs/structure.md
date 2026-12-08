@@ -100,6 +100,25 @@ fingerprint("rain.mp4")                     # one row: picture, and sound under 
 table = describe_folder("clips/", out="clips.csv", workers=6)
 ```
 
+### Regions of the frame
+
+```python
+describe("beach.mp4", grid=(4, 4))                       # 16 tiles
+describe("beach.mp4", patch_frac=0.2)                    # square tiles, side 20% of the height
+describe("beach.mp4", regions={"sky": (0, 0, 1, 0.4), "water": (0, 0.4, 1, 1)})
+
+lum = describe("beach.mp4", grid=(4, 4))["region.luminance"]
+couple(lum.channel("r3c1"), respiration, "plv", f0=0.2)  # one tile against a biosignal
+
+fingerprint_regions("beach.mp4", grid=(4, 4))            # one row per tile
+describe_folder("clips/", by_region={"patch_frac": 0.25})
+```
+
+Boxes are `(x0, y0, x1, y1)` in fractions of the frame from the top left. A
+region can also be a boolean mask, or an array with one box per frame for a
+region that moves, such as a window around a gaze position. Each region gives
+luminance, contrast, saturation, motion energy and optical-flow speed.
+
 `describe` returns time courses, for coupling with a biosignal. `fingerprint`
 returns numbers, for comparing files with each other or a filmed clip with a
 rendered one. `describe_folder` accepts a folder, a list of paths or a CSV
@@ -140,8 +159,28 @@ nothing else to reach every feature and coupling method.
 
 **A scene.** A render function with the shared arguments, registered with
 `HNA.generation.scenes.register_scene`. The scene declares the prefixes of
-the score targets it accepts, and `render_scene` checks a score against them
-before rendering.
+its own score targets and the shared targets it supports, and `render_scene`
+checks a score against both before rendering.
+
+## Shared and scene-specific parameters
+
+A score addresses a scene at two levels.
+
+| Level | Targets | Units |
+| --- | --- | --- |
+| Shared | `light.intensity`, `motion.turbulence`, `wind.strength` | multiplier of the scene's own setting (1 leaves the preset as it is) |
+| Shared, on the frame | `image.gain`, `image.warmth`, `image.contrast`, `image.saturation` | absolute, the same in every scene |
+| Scene-specific | `fire.puff_hz`, `trees.freq_scale`, `components[1].amplitude_m`, `sky.cloud_cover`, ... | the scene's own units |
+
+| Shared target | sea | fire | trees |
+| --- | --- | --- | --- |
+| `light.intensity` | `sun.intensity` | `fire.brightness` | `sun.intensity` |
+| `motion.turbulence` | `water.choppiness` | `fire.turbulence` | `wind.turbulence` |
+| `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` |
+
+One score with shared targets runs on any scene that supports them, and a
+score can mix both levels. A modulation that exists in one scene only, such
+as the puffing of a flame, stays a scene-specific target.
 
 **A surrogate.** A function `fn(x, rng, fs=None, **params)` with
 `HNA.core.surrogates.register_surrogate`. `couple` then accepts its name.
@@ -166,13 +205,19 @@ with brain (did the response follow the stimulus).
   one module. Its tests cover the tag table and a rehearsal with the
   simulated device. The drawing code runs only under PsychoPy.
 - `sea`, `fire` and `trees` keep their own `synthesise` functions and
-  parameter classes. `render_scene` wraps them and shares only the common
-  arguments.
+  parameter classes. `render_scene` shares the common arguments and the
+  shared targets.
+- A shared target sets the same relative change of the scene's parameter. The
+  change it produces in the picture differs between scenes. For
+  `light.intensity` at 1 ± 0.3, the mean pixel level moves by 31% in the
+  campfire, 5% in the single tree and 1.3% in the sea, where the sky
+  brightness is independent of the sun setting. `image.gain` changes the frame
+  by the same amount in every scene.
 - `couple` on sliding windows calls the method once per window. The family
   modules' own `windowed_*` functions filter the whole signal first and stay
   the faster choice for phase measures on long recordings.
-- Descriptors apply to the whole frame of a video and to the mono mix of a
-  sound. Regions, objects and depth layers have no entry point yet
-  (`HNA.modalities.video.per_patch` gives a fixed grid).
+- Regions are boxes, tiles and masks given by the user. The toolbox has no
+  automatic separation by object or depth, and no reader for eye-tracking
+  files. Sound is described on its mono mix.
 - The sound track of a video is read through ffmpeg, which is an external
   program. Without it a video row holds the picture only.

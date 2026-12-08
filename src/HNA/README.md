@@ -24,6 +24,7 @@ paradigm.
 | Rhythm, 1/f and complexity summary of a signal | `HNA.signals.profile(sig)` |
 | Summary row of a sound or video file | `HNA.signals.fingerprint(path)` |
 | Summary table of a folder of files | `HNA.signals.describe_folder(folder, out=...)` |
+| A video per tile or named region | `HNA.signals.describe(path, grid=(4, 4))`, `fingerprint_regions(path, patch_frac=0.25)` |
 | Features of a signal | `HNA.features.extract(sig, [...], win_sec=...)` |
 | Coupling between two signals | `HNA.coupling.couple(x, y, "plv", win_sec=..., n_surrogates=...)` |
 | Every coupling method on one pair | `HNA.coupling.couple_all(x, y)` |

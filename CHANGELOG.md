@@ -32,6 +32,20 @@ Added:
   folder, a list or a CSV manifest, in parallel when asked, with failed files
   kept as rows that carry the error. Script
   `scripts/corpus/describe_folder.py`.
+- `HNA.modalities.video.regions.region_signals`: luminance, contrast,
+  saturation, motion energy and optical-flow speed per region of the frame.
+  Regions are a grid (`grid=(rows, cols)`), square tiles of a set size
+  (`patch_frac` of the frame height, or `patch_px`), or named boxes and
+  masks. A region can also be one box per frame, for a window that moves.
+  `describe(video, grid=...)` returns them as multi-channel Signals
+  (`region.luminance`, ...), `fingerprint_regions` gives one row per region,
+  and `describe_folder(..., by_region={...})` does so for a folder.
+- Shared scene targets in `HNA.generation.scenes`: `light.intensity`,
+  `motion.turbulence` and `wind.strength` address the same property in every
+  scene that has it, as a multiplier of the scene's own setting.
+  `scene_info(name).shared` lists the mapping, `resolve_score` shows the
+  translated score, and every scene-specific target stays available.
+  `register_scene` takes `shared` and `defaults` for a new scene.
 - `HNA.core.rhythm`: `BANDS`, `band_profile`, `band_peak`, `peak_stability`
   and `welch_spectrum`, shared by `profile` and the video fingerprint.
 - `HNA.core.surrogates`: surrogate generators by name (`phase_shuffle`,

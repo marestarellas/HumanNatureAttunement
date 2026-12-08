@@ -15,7 +15,7 @@ with ``register_describer`` for environmental files.
 """
 from . import env, physio
 from .env import (describe, register_describer, from_score, profile, fingerprint,
-                  register_fingerprint, describe_folder)
+                  fingerprint_regions, register_fingerprint, describe_folder)
 
 __all__ = ["env", "physio", "describe", "register_describer", "from_score", "profile",
-           "fingerprint", "register_fingerprint", "describe_folder"]
+           "fingerprint", "fingerprint_regions", "register_fingerprint", "describe_folder"]
