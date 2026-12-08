@@ -25,6 +25,7 @@ from scipy.signal import welch, periodogram, detrend
 from .drivers import (Driver, Sine, Square, Tones, Pacer, PowerLawNoise,
                       WindTurbulence, Affine, Clip, Delay, Sum, Product)
 from .score import Score
+from ..core.spectral import spectral_exponent, peak_snr  # noqa: F401  (one copy, in HNA.core)
 
 __all__ = ["measure_video", "spectral_exponent", "peak_snr", "follow",
            "validate_track", "default_measure"]
@@ -71,39 +72,6 @@ def measure_video(path, mask: Optional[np.ndarray] = None,
     n = len(lum)
     return dict(fs=np.float64(fps), t=np.arange(n) / fps, luminance=np.asarray(lum),
                 motion=mot, contrast=np.asarray(con), warmth=np.asarray(warm))
-
-
-def spectral_exponent(y, fs: float, f_lo: float, f_hi: float) -> float:
-    """Exponent beta of a 1/f^beta fit to the Welch spectrum over [f_lo, f_hi]."""
-    y = detrend(np.asarray(y, float))
-    nper = int(min(y.size, max(64, 2 ** int(np.log2(max(y.size // 2, 64))))))
-    f, P = welch(y, fs=fs, nperseg=nper)
-    sel = (f >= f_lo) & (f <= f_hi) & (P > 0)
-    if sel.sum() < 4:
-        return float("nan")
-    slope = np.polyfit(np.log10(f[sel]), np.log10(P[sel]), 1)[0]
-    return float(-slope)
-
-
-def peak_snr(y, fs: float, f_target: float, tol_hz: Optional[float] = None,
-             min_snr_db: float = 6.0) -> dict:
-    """Spectral peak near ``f_target`` and its height over the flanking bins."""
-    y = detrend(np.asarray(y, float))
-    T = y.size / fs
-    f, P = periodogram(y, fs=fs, window="hann")
-    df = 1.0 / T
-    tol = tol_hz if tol_hz is not None else max(2 * df, 0.02 * f_target)
-    win = (f >= f_target - tol) & (f <= f_target + tol)
-    if not win.any():
-        return dict(target_hz=f_target, peak_hz=float("nan"), snr_db=float("nan"), passed=False)
-    i = np.flatnonzero(win)[np.argmax(P[win])]
-    gap = max(tol, 3 * df)
-    width = max(0.1 * f_target, 10 * df)
-    flank = ((np.abs(f - f_target) > gap) & (np.abs(f - f_target) <= gap + width) & (f > 0))
-    noise = float(np.mean(P[flank])) if flank.any() else float("nan")
-    snr = 10 * np.log10(P[i] / noise) if noise > 0 else float("nan")
-    ok = bool(np.isfinite(snr) and snr >= min_snr_db and abs(f[i] - f_target) <= tol)
-    return dict(target_hz=float(f_target), peak_hz=float(f[i]), snr_db=float(snr), passed=ok)
 
 
 def follow(y, d, fs: float, max_lag_s: float = 2.0) -> dict:

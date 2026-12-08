@@ -149,3 +149,11 @@ def compute_aperiodic_features(
             max_n_peaks=max_n_peaks, aperiodic_mode=aperiodic_mode,
         ),
     )
+
+
+# ---- One entry point for every feature (v0.5.0) ----
+from .registry import (  # noqa: E402,F401
+    Feature, register_feature, list_features, extract, FEATURE_FAMILIES,
+)
+
+__all__ += ["Feature", "register_feature", "list_features", "extract", "FEATURE_FAMILIES"]

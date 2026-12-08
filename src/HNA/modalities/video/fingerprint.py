@@ -42,6 +42,7 @@ from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.signal import welch, detrend
+from ...core.spectral import spectral_exponent  # noqa: F401  (one copy, in HNA.core)
 
 __all__ = ["BANDS", "fingerprint", "band_profile", "spectral_exponent", "codec_peaks"]
 
@@ -59,18 +60,6 @@ _TOTAL_LO = 0.02
 _SPATIAL = ("spatial_psd_slope", "fractal_dim", "lacunarity_edges", "spatial_entropy",
             "glcm_contrast", "edge_density")
 _MOTION = ("flow_mag_mean", "flow_dir_entropy", "flow_curl_abs_mean")
-
-
-def spectral_exponent(x, fs: float, f_lo: float, f_hi: float,
-                      nperseg: Optional[int] = None) -> float:
-    """Exponent beta of a 1/f^beta fit to the Welch spectrum over [f_lo, f_hi]."""
-    x = detrend(np.asarray(x, float))
-    nper = nperseg or int(min(x.size, max(64, 2 ** int(np.log2(max(x.size // 2, 64))))))
-    f, P = welch(x, fs=fs, nperseg=min(nper, x.size))
-    sel = (f >= f_lo) & (f <= f_hi) & (P > 0)
-    if sel.sum() < 4:
-        return float("nan")
-    return float(-np.polyfit(np.log10(f[sel]), np.log10(P[sel]), 1)[0])
 
 
 def _spectrum(x, fs, window_s):

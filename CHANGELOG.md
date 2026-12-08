@@ -4,6 +4,60 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.5.0 (2026-12)
+
+v0.5.0 gives the toolbox shared contracts: one signal object, one entry point
+for coupling methods, one for features, one for scenes, and a package that
+goes from a session protocol to a table of results. It also adds the
+recording chain for the Unicorn BCI Core-8 and the frequency-tagging battery.
+`docs/structure.md` describes the layout and how to add a method, a feature,
+a modality, a scene or a paradigm.
+
+Every public name of v0.4.0 keeps its import path, signature and output. The
+modules a v0.2.0 analysis imports (`coupling`, `features`, `modalities`,
+`dsp`, `surrogates`, `stats`, `viz`) differ from v0.2.0 by the new exports of
+`HNA.coupling` and `HNA.features` only.
+
+Added:
+- `HNA.core`: `Signal` (samples of one or several channels with sampling
+  rate, start time, channel names, modality and events), `align` and
+  `as_pair` (two signals on one grid), `sliding` (one windowing loop), and
+  `HNA.core.spectral` (`psd`, `band_power`, `spectral_exponent`, `peak_snr`,
+  `tag_snr`).
+- `HNA.coupling.couple`, `couple_all`, `list_methods`, `register`, `to_frame`
+  and `CouplingResult`. 16 methods of the four families are registered. Each
+  runs on whole signals or sliding windows, with or without a surrogate test,
+  on arrays or on Signals of different rates.
+- `HNA.features.extract`, `list_features` and `register_feature`. 13 features
+  are registered. `extract` returns a dict for one signal and a table for
+  windows or several channels.
+- `HNA.signals`: `describe(file)` returns the named Signals of a sound or
+  video file, `from_score` the drivers of a generated stimulus,
+  `physio.from_table` the columns of a recording table. `register_describer`
+  adds a modality.
+- `HNA.generation.scenes`: `render_scene("sea" | "fire" | "trees", out, ...)`
+  with shared arguments and a shared `SceneResult`, and `register_scene`.
+- `HNA.experiment`: `Protocol` and `Block` (the session file, its checks and
+  the expected result of each block), `load_session` (a recording as an EEG
+  Signal and one `Trial` per presentation), `tag_table` and `trial_table`
+  (signal-to-noise ratio at each expected frequency, spectral exponent).
+- `HNA.acquisition.sync`: sample times from the packet counter of the Unicorn
+  BCI Core-8, flip-time reports, tag phase and photodiode lag
+  (`docs/recording_gtec.md`).
+- `HNA.generation.battery` and `scripts/acquisition/make_battery.py`: a
+  21-minute battery from SSVEP to 1/f tracking (`docs/tagging_battery.md`).
+- `scripts/presentation/tagging_session.py`: session runner with per-flip LSL
+  stamps, sound, attention targets and questions.
+- Optional extras `acquisition` (pylsl, pyxdf) and `aperiodic` (fooof).
+
+Changed:
+- `HNA.generation.validate.spectral_exponent` and `peak_snr`,
+  `HNA.modalities.video.fingerprint.spectral_exponent` and
+  `HNA.acquisition.sync.tag_snr` are now the functions of
+  `HNA.core.spectral`, with the same outputs.
+- `scripts/acquisition/battery_report.py` reads the recording through
+  `HNA.experiment`. Its table of tagged responses is unchanged.
+
 ## v0.4.0 (2026-12)
 
 v0.4.0 adds drivers and scores, which move any stimulus parameter along a

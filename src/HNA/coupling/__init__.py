@@ -134,3 +134,13 @@ __all__ = [
     "plot_coupling_over_time",
     "plot_coherence_results",
 ]
+
+
+# ---- One entry point for every method (v0.5.0) ----
+from .registry import (  # noqa: E402,F401
+    CouplingResult, Method, register, get_method, list_methods,
+    couple, couple_all, to_frame, FAMILIES,
+)
+
+__all__ += ["CouplingResult", "Method", "register", "get_method", "list_methods",
+            "couple", "couple_all", "to_frame", "FAMILIES"]

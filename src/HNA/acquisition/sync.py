@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 import numpy as np
+from ..core.spectral import tag_snr  # noqa: F401  (one copy, in HNA.core)
 
 __all__ = ["load_recording", "find_stream", "chunk_phase", "align_counter", "fit_device_clock",
            "rebuild_eeg", "frame_report", "stimulus_time", "tag_response", "tag_snr", "photodiode_lag"]
@@ -249,26 +250,6 @@ def tag_response(x: np.ndarray, t_stim: np.ndarray, freq_hz: float, phase_rad: f
     lag = (-np.angle(1j * z)) % (2 * np.pi)
     return dict(amplitude=float(np.abs(z)), phase_lag_rad=float(lag),
                 lag_s=float(lag / (2 * np.pi * freq_hz)), z=complex(1j * z), n=int(ok.sum()))
-
-
-def tag_snr(x: np.ndarray, srate: float, freq_hz: float, n_neighbours: int = 10, skip: int = 1) -> dict:
-    """Amplitude at ``freq_hz`` over the mean amplitude of the neighbouring bins, in dB.
-
-    The trial is cut to a whole number of tag cycles so the tag falls on one bin.
-    """
-    x = np.asarray(x, float)
-    x = np.where(np.isfinite(x), x, np.nanmean(x))
-    n_cyc = int(np.floor(x.size / srate * freq_hz))
-    n = int(round(n_cyc * srate / freq_hz))
-    x = x[:n] - x[:n].mean()
-    w = np.hanning(n)
-    amp = 2.0 * np.abs(np.fft.rfft(x * w)) / w.sum()
-    k = int(round(freq_hz * n / srate))
-    lo = np.r_[k - skip - n_neighbours:k - skip, k + skip + 1:k + skip + 1 + n_neighbours]
-    lo = lo[(lo > 0) & (lo < amp.size)]
-    noise = float(amp[lo].mean())
-    return dict(amplitude=float(amp[k]), noise=noise, snr_db=float(20 * np.log10(amp[k] / noise)),
-                resolution_hz=float(srate / n))
 
 
 def photodiode_lag(pd: np.ndarray, t: np.ndarray, flip_t: np.ndarray, patch: np.ndarray,

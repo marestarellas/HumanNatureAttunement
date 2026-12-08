@@ -832,6 +832,24 @@ wheels = [
 ]
 
 [[package]]
+name = "fooof"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "scipy", version = "1.13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b4/9c/7e1be1c21934fade368e42d4aa9b51714e6801d283e5dd7429f21310f445/fooof-1.1.1.tar.gz", hash = "sha256:58d415a383470d7f23fa1823cd5ef6c6545e05eef4ead9bd96db3436fb8f4092", size = 103545, upload-time = "2025-05-05T18:05:40.383Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/59/f1/5cbd3c0f30126f3fd4c6bcbaf8cc5e437d81f8905a03f961a6a2e8ff5031/fooof-1.1.1-py3-none-any.whl", hash = "sha256:32dd2f82fbe958c322a788d316bc9bafb84181bda089680b96d2ae378d31e052", size = 130464, upload-time = "2025-05-05T18:05:38.602Z" },
+]
+
+[[package]]
 name = "h5netcdf"
 version = "1.8.1"
 source = { registry = "https://pypi.org/simple" }
@@ -848,7 +866,7 @@ wheels = [
 
 [[package]]
 name = "humannatureattunement"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "antropy", version = "0.1.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -884,6 +902,9 @@ acquisition = [
     { name = "pyxdf", version = "1.17.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "pyxdf", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
 ]
+aperiodic = [
+    { name = "fooof" },
+]
 info = [
     { name = "dit", version = "1.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "dit", version = "2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -904,6 +925,7 @@ dev = [
 requires-dist = [
     { name = "antropy", specifier = ">=0.1.4" },
     { name = "dit", marker = "extra == 'info'", specifier = ">=1.5" },
+    { name = "fooof", marker = "extra == 'aperiodic'", specifier = ">=1.1" },
     { name = "matplotlib", specifier = ">=3.9.4" },
     { name = "mne", specifier = ">=1.8.0" },
     { name = "neurokit2", specifier = ">=0.2" },
@@ -920,7 +942,7 @@ requires-dist = [
     { name = "soundfile", specifier = ">=0.12" },
     { name = "statsmodels", specifier = ">=0.14.6" },
 ]
-provides-extras = ["info", "video", "acquisition"]
+provides-extras = ["info", "video", "aperiodic", "acquisition"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]

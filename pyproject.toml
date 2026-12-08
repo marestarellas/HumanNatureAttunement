@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "HumanNatureAttunement"
-version = "0.4.0"
+version = "0.5.0"
 description = "HNA toolbox: coupling between nature stimuli (audio, video) and physiology (EEG, ECG/HRV, respiration)."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -41,6 +41,10 @@ info = [
 video = [
   "opencv-python>=4.6",
   "pydmd>=0.4",         # Dynamic Mode Decomposition (modal extractor)
+]
+# Aperiodic (1/f) model of the power spectrum (HNA.features.aperiodic).
+aperiodic = [
+  "fooof>=1.1",
 ]
 # LSL recording and timing checks (HNA.acquisition, scripts/acquisition).
 acquisition = [

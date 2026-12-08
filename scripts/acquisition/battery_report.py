@@ -24,34 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from HNA.acquisition import sync
-
-VIS, AUD = ("PO7", "Oz", "PO8"), ("Fz", "Cz")
-
-
-def welch(x, fs, win_s=2.0):
-    n = int(win_s * fs)
-    x = np.where(np.isfinite(x), x, np.nanmean(x))
-    segs = [x[i:i + n] for i in range(0, x.size - n + 1, n // 2)]
-    if not segs:
-        return None, None
-    w = np.hanning(n)
-    P = np.mean([np.abs(np.fft.rfft((s - s.mean()) * w)) ** 2 for s in segs], axis=0)
-    return np.fft.rfftfreq(n, 1 / fs), P
-
-
-def exponent(x, fs, skip=(), lo=3.0, hi=45.0):
-    f, P = welch(x, fs)
-    if f is None:
-        return float("nan"), float("nan")
-    m = (f >= lo) & (f <= hi)
-    for s in skip:
-        m &= np.abs(f - s) > 0.75
-    if m.sum() < 8:
-        return float("nan"), float("nan")
-    slope = np.polyfit(np.log10(f[m]), np.log10(P[m]), 1)[0]
-    a = (f >= 8) & (f <= 12)
-    return float(-slope), float(P[a].mean())
+from HNA.experiment import load_session, tag_table, trial_table
 
 
 def main() -> None:
@@ -60,63 +33,10 @@ def main() -> None:
     ap.add_argument("--skip-s", type=float, default=1.0, help="seconds dropped at trial start")
     a = ap.parse_args()
 
-    rec = sync.load_recording(a.recording)
-    eeg_name = sync.find_stream(rec, "EEG")
-    aux_name = sync.find_stream(rec, "Misc", "_AUX")
-    eeg = sync.rebuild_eeg(rec[eeg_name], rec.get(aux_name) if aux_name else None)
-    labels = eeg["labels"]
-    t, fs, X = eeg["t"], eeg["srate"], eeg["data"]
-    roi = {name: X[:, [labels.index(c) for c in chs if c in labels]].mean(axis=1)
-           for name, chs in (("visual", VIS), ("auditory", AUD))}
-    chan = {c: X[:, labels.index(c)] for c in ("PO7", "PO8") if c in labels}
-
-    events = []
-    for m, tm in zip(rec["HNA_markers"]["data"], rec["HNA_markers"]["t"]):
-        try:
-            events.append((json.loads(m), tm))
-        except (ValueError, TypeError):
-            pass
-    F, Ft = np.asarray(rec["HNA_frames"]["data"], float), np.asarray(rec["HNA_frames"]["t"], float)
-    answers = {e["trial"]: e for e, _ in events if e.get("ev") == "response"}
-
-    rows, trials = [], []
-    for ev, _ in events:
-        if ev.get("ev") != "trial_start":
-            continue
-        ti = ev["trial"]
-        sel = F[:, 0] == ti
-        ft, fk = Ft[sel], F[sel, 1]
-        if ft.size < 20:
-            continue
-        R = ev["refresh_hz"]
-        rate = (fk[-1] - fk[0]) / (ft[-1] - ft[0]) / R       # shown frame rate over the nominal one
-        w = (t >= ft[0] + a.skip_s) & (t <= ft[-1])
-        if w.sum() < fs:
-            continue
-        cond = ev.get("cond") or {}
-        tagged = []
-        for f in ev["freqs_hz"]:
-            tagged += [("tag", f, "visual"), ("harmonic", 2 * f, "visual")]
-        tagged += [("audio", f, "auditory") for f in ev.get("audio_hz", [])]
-        im_roi = "auditory" if ev.get("audio_hz") else "visual"
-        tagged += [("im", f, im_roi) for f in ev.get("im_hz", [])]
-        skip = [f * rate for _, f, _ in tagged]
-        ex = {name: exponent(sig[w], fs, skip) for name, sig in roi.items()}
-        tr = dict(trial=ti, label=ev["label"], part=ev["label"].split("_")[0], cond=cond, seconds=w.sum() / fs,
-                  exp_visual=ex["visual"][0], exp_auditory=ex["auditory"][0], alpha_visual=ex["visual"][1],
-                  answer=answers.get(ti, {}).get("answer"),
-                  n_targets=answers.get(ti, {}).get("n_" + str(cond.get("attend")), answers.get(ti, {}).get("n_targets")))
-        trials.append(tr)
-        for kind, f, where in tagged:
-            if f * rate >= fs / 2 - 1:
-                continue
-            s = sync.tag_snr(roi[where][w], fs, f * rate)
-            row = dict(trial=ti, label=ev["label"], kind=kind, freq_hz=f, roi=where,
-                       amplitude_uv=round(s["amplitude"], 3), snr_db=round(s["snr_db"], 1))
-            for c, sig in chan.items():
-                row[f"amp_{c}"] = round(sync.tag_snr(sig[w], fs, f * rate)["amplitude"], 3)
-            row["cond"] = json.dumps(cond)
-            rows.append(row)
+    sess = load_session(a.recording)
+    rows = tag_table(sess, skip_s=a.skip_s)
+    trials = trial_table(sess, skip_s=a.skip_s)
+    eeg_name = sess.eeg.name
 
     out = a.recording.with_suffix(".battery.csv")
     keys = []
@@ -141,8 +61,8 @@ def main() -> None:
             for (lab, kind, f), v in g.items():
                 print(f"  {lab[:34]:34} {kind:9} {f:6.2f} Hz  SNR {np.mean(v):5.1f} dB  (n={len(v)})")
 
-    ck = eeg["clock"]
-    print(f"{eeg_name}: {len(trials)} trials, device rate {ck['srate_hz']:.3f} Hz, lost samples {eeg['lost_samples']}")
+    ck = sess.clock
+    print(f"{eeg_name}: {len(trials)} trials, device rate {ck['srate_hz']:.3f} Hz, lost samples {sess.lost_samples}")
     rest = {tr["cond"].get("eyes"): tr for tr in trials if tr["label"].startswith("rest")}
     if {"open", "closed"} <= set(rest):
         ratio = rest["closed"]["alpha_visual"] / rest["open"]["alpha_visual"]
