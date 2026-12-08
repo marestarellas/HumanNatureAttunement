@@ -58,6 +58,12 @@ def _ray_directions(W: int, H: int, fov_deg: float, forward, right, up):
 # Sky model
 # ---------------------------------------------------------------------------
 
+def _sky_gain(sky, sun_intensity: float) -> float:
+    """Scale of the sky light for the current sun (1 when ``sky.sun_ref`` is unset)."""
+    ref = getattr(sky, "sun_ref", None)
+    return float(sun_intensity) / float(ref) if ref else 1.0
+
+
 def _sky_color(ray_dir: np.ndarray, sky: "Sky", sun_dir: np.ndarray,
                sun_color: np.ndarray, sun_intensity: float) -> np.ndarray:
     """
@@ -70,7 +76,7 @@ def _sky_color(ray_dir: np.ndarray, sky: "Sky", sun_dir: np.ndarray,
     zenith = np.asarray(sky.zenith_color, dtype=np.float64)
     base = (1.0 - z[..., None]) * horizon + z[..., None] * zenith
     # Rayleigh-ish darkening near zenith for high turbidity
-    base = base * (0.85 + 0.15 / max(sky.turbidity, 1e-3))
+    base = base * (0.85 + 0.15 / max(sky.turbidity, 1e-3)) * _sky_gain(sky, sun_intensity)
 
     # Sun: soft Gaussian + small bright core
     cos_sun = np.clip((ray_dir * sun_dir).sum(axis=-1), -1.0, 1.0)
@@ -117,7 +123,8 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
     deep = np.asarray(water.water_color, dtype=np.float64)
     n_dot_l = np.clip((n * sun_dir).sum(axis=-1), 0.0, 1.0)[..., None]
     # sky light (0.4) plus direct sun light, which scales with sun intensity
-    diffuse = deep * (0.4 + 0.6 * n_dot_l * sun_intensity)
+    sg = _sky_gain(sky, sun_intensity)
+    diffuse = deep * (0.4 * sg + 0.6 * n_dot_l * sun_intensity)
 
     # Sun specular (Blinn-Phong, sharp)
     half = (sun_dir + v); half /= np.linalg.norm(half, axis=-1, keepdims=True) + 1e-12
@@ -137,7 +144,7 @@ def _shade_water(hit_xyz: np.ndarray, ray_dir: np.ndarray, normal: np.ndarray,
     # Foam: soft white wash where Jacobian collapsed
     f = np.clip(foam_intensity * water.foam_coverage * 1.6 - water.foam_threshold, 0.0, 1.0)
     foam_base = np.array([0.92, 0.94, 0.96], dtype=np.float64)[None, None, :]
-    foam_rgb = foam_base * (0.7 + 0.3 * n_dot_l * sun_intensity)   # shape (H, W, 3)
+    foam_rgb = foam_base * (0.7 * sg + 0.3 * n_dot_l * sun_intensity)   # shape (H, W, 3)
     out = water_rgb * (1 - f[..., None]) + foam_rgb * f[..., None]
 
     return np.clip(out, 0.0, 8.0)

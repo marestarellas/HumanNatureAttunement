@@ -26,7 +26,7 @@ modulation in any scene::
 shared target        meaning                                          scenes
 ==================== ================================================ =====================
 ``light.intensity``  amount of light from the main source             sea, fire, trees
-``motion.turbulence`` irregular, small-scale movement                 sea, fire, trees
+``motion.turbulence`` irregular, small-scale movement                 fire, trees
 ``wind.strength``    wind acting on the scene                         fire, trees
 ``image.<op>``       gain, warmth, contrast, saturation of the frame  all (absolute values)
 ==================== ================================================ =====================
@@ -184,8 +184,7 @@ def render_scene(name: str, out, duration_s: float = 10.0, fps: float = 30.0,
 
 def _sea_defaults(sun=None, water=None, **kw):
     from . import sea
-    return {"sun.intensity": (sun or sea.Sun()).intensity,
-            "water.choppiness": (water or sea.WaterSpec()).choppiness}
+    return {"sun.intensity": (sun or sea.Sun()).intensity}
 
 
 def _fire_defaults(preset="campfire", flame=None, **kw):
@@ -203,7 +202,7 @@ def _trees_defaults(preset_name="single_tree", wind=None, sun=None, seed=0, **kw
 
 @register_scene("sea", targets=("water.", "sun.", "sky.", "camera.", "components[", "image.", "time."),
                 description="FFT ocean with a set peak wave frequency (f_p_hz), optional audio",
-                shared={"light.intensity": "sun.intensity", "motion.turbulence": "water.choppiness"},
+                shared={"light.intensity": "sun.intensity"},
                 defaults=_sea_defaults)
 def _sea(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
     from . import sea

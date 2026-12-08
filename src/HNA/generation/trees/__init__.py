@@ -153,7 +153,29 @@ def _canopy(seed):
                         horizon_color=(0.88, 0.93, 0.98), sun_xy=(0.64, 0.32)))
 
 
-PRESETS = {"single_tree": _single_tree, "grove": _grove, "canopy_closeup": _canopy}
+# Settings of v0.4 to v0.6: strong leaf flutter at 1.5 to 9 Hz, 5 Hz twigs and
+# steady wind. The picture then moves mostly at 4 to 13 Hz.
+_FLUTTERING = dict(wind_turbulence=None, leaves=Leaves(flutter=1.0), dynamics=Dynamics(twig_hz=5.0))
+# Settings matched to filmed foliage: gusty wind, slower twigs, light flutter.
+_FILMED = dict(wind_turbulence=0.7, leaves=Leaves(flutter=0.2), dynamics=Dynamics(twig_hz=3.0))
+
+
+def _tuned(base, tuning):
+    def make(seed):
+        pr = base(seed)
+        if tuning["wind_turbulence"] is not None:
+            pr["wind"] = replace(pr["wind"], turbulence=tuning["wind_turbulence"])
+        pr["leaves"] = replace(tuning["leaves"])
+        pr["dynamics"] = replace(tuning["dynamics"])
+        return pr
+    return make
+
+
+PRESETS = {"single_tree": _tuned(_single_tree, _FILMED), "grove": _tuned(_grove, _FILMED),
+           # the close-up measures closest to filmed foliage with the earlier settings
+           "canopy_closeup": _tuned(_canopy, _FLUTTERING),
+           "single_tree_fluttering": _tuned(_single_tree, _FLUTTERING),
+           "grove_fluttering": _tuned(_grove, _FLUTTERING)}
 
 
 def preset(name: str, seed: int = 0) -> dict:
@@ -200,8 +222,8 @@ def build_scene(preset_name: str = "single_tree", resolution=(640, 360), supersa
                 sky: Optional[Sky] = None, grass: bool = True) -> Tuple[Scene, dict]:
     """Grow the trees of a preset and build its background. Returns ``(scene, specs)``."""
     pr = preset(preset_name, seed)
-    specs = dict(wind=wind or pr["wind"], trees=dynamics or Dynamics(),
-                 leaves=leaves or Leaves(), sun=sun or Sun(), sky=sky or pr["sky"])
+    specs = dict(wind=wind or pr["wind"], trees=dynamics or pr.get("dynamics") or Dynamics(),
+                 leaves=leaves or pr.get("leaves") or Leaves(), sun=sun or Sun(), sky=sky or pr["sky"])
     light = tuple(specs["sun"].direction)
     cam = pr["camera"]
     W2, H2 = resolution[0] * supersample, resolution[1] * supersample

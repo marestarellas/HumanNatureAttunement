@@ -4,6 +4,33 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.7.0 (2026-12)
+
+v0.7.0 retunes the fire and tree scenes against filmed footage and makes the
+sea's sky light follow the sun. `docs/scene_tuning.md` gives the measures.
+
+Changed (default look of rendered clips):
+- Fire presets `campfire`, `fireplace` and `candle` have a weaker and less
+  regular puffing wave and a broadband flicker. The earlier settings are the
+  presets `campfire_regular`, `fireplace_regular` and `candle_regular`.
+- Tree presets `single_tree` and `grove` have gustier wind (turbulence 0.7),
+  slower twigs (3 Hz) and lighter leaf flutter (0.2). The earlier settings
+  are `single_tree_fluttering` and `grove_fluttering`. `canopy_closeup` is
+  unchanged. Tree presets now carry their `Leaves` and `Dynamics`.
+- In the sea, a score track on `sun.intensity` (or the shared
+  `light.intensity`) scales the sky light with the sun. A 1 ± 0.3 track then
+  moves the mean pixel level by 30%, against 1.3% before. Clips without such
+  a track render as before. `Sky.sun_ref` sets the behaviour by hand.
+- The sea drops the shared target `motion.turbulence`. Its mapping to
+  `water.choppiness` changed the picture by 0.06 grey levels out of 255.
+
+Added:
+- `Flame.flicker`: broadband 1/f fluctuation of tongue height and emitted
+  light up to 14 Hz. It is a score target (`fire.flicker`).
+- `HNA.generation.reference`: `FILMED` (medians and quartiles of fingerprint
+  measures over 30 filmed clips in five families), `compare_to_filmed(clip,
+  family)` and `distance_to_filmed`.
+
 ## v0.6.0 (2026-12)
 
 v0.6.0 completes the description of environmental files, adds null models

@@ -175,7 +175,7 @@ A score addresses a scene at two levels.
 | Shared target | sea | fire | trees |
 | --- | --- | --- | --- |
 | `light.intensity` | `sun.intensity` | `fire.brightness` | `sun.intensity` |
-| `motion.turbulence` | `water.choppiness` | `fire.turbulence` | `wind.turbulence` |
+| `motion.turbulence` | (none) | `fire.turbulence` | `wind.turbulence` |
 | `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` |
 
 One score with shared targets runs on any scene that supports them, and a
@@ -210,9 +210,11 @@ with brain (did the response follow the stimulus).
 - A shared target sets the same relative change of the scene's parameter. The
   change it produces in the picture differs between scenes. For
   `light.intensity` at 1 ± 0.3, the mean pixel level moves by 31% in the
-  campfire, 5% in the single tree and 1.3% in the sea, where the sky
-  brightness is independent of the sun setting. `image.gain` changes the frame
-  by the same amount in every scene.
+  campfire, 30% in the sea and 5% in the single tree, where the sun lights
+  the leaves only. `image.gain` changes the frame by the same amount in every
+  scene.
+- The rendered scenes match filmed footage in part. `docs/scene_tuning.md`
+  lists each measure.
 - `couple` on sliding windows calls the method once per window. The family
   modules' own `windowed_*` functions filter the whole signal first and stay
   the faster choice for phase measures on long recordings.

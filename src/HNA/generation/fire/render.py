@@ -80,6 +80,12 @@ def _sample(tex: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
     return out.ravel()[:m].reshape(shape)
 
 
+# Flicker (Flame.flicker = 1): spectral exponent and relative SD of the tongue-height
+# noise and of the emitted-light noise, set against filmed fires.
+_FL_HB, _FL_HA = 2.0, 0.10
+_FL_LB, _FL_LA = 1.4, 0.14
+
+
 def _series(v, t: np.ndarray) -> np.ndarray:
     """A field value (number or track) sampled at the frame times."""
     if callable(v):
@@ -486,7 +492,7 @@ class FireRenderer:
 
     SCALAR_FIELDS = ("intensity", "height_m", "lean", "sway", "turbulence", "puff_hz",
                      "puff_depth", "puff_jitter", "color_temp", "sparks", "roughness",
-                     "brightness")
+                     "brightness", "flicker")
 
     def __init__(self, flame, scene, resolution: Tuple[int, int], fps: float,
                  n_frames: int, seed: int = 0):
@@ -541,6 +547,15 @@ class FireRenderer:
             off = (rng.normal(0, 0.5) + 0.5 * dn(t)) if nt > 1 else 0.0
             self.phase[i] = phi0 + off
             self.pamp[i] = np.clip(1 + 0.2 * an(t), 0.4, 1.6)
+        # Broadband flicker: 1/f noise up to 14 Hz, one series per tongue for the
+        # height and one shared series for the emitted light.
+        f_fl = min(14.0, 0.45 * self.fps)
+        self.fl_h = np.zeros((nt, self.n))
+        for i in range(nt):
+            hn = _smooth_noise(int(rng.integers(1 << 30)), dur, f_hi=f_fl, beta=_FL_HB)
+            self.fl_h[i] = np.clip(hn(t), -3, 3)
+        ln = _smooth_noise(int(rng.integers(1 << 30)), dur, f_hi=f_fl, beta=_FL_LB)
+        self.fl_l = np.clip(ln(t), -3, 3)
         # Intrinsic slow sway (draughts), added to the lean.
         sw = _smooth_noise(int(rng.integers(1 << 30)), dur, f_hi=0.8, beta=1.5)
         self.lean = S["lean"] + S["sway"] * np.clip(sw(t), -3, 3)
@@ -654,6 +669,7 @@ class FireRenderer:
         lean = 0.0 if nominal else float(self.lean[k])
         rough = float(S["roughness"][k])
         pd = float(S["puff_depth"][k])
+        fk = 0.0 if nominal else float(S["flicker"][k])
         Xb, Yb, w0 = self.Xb, self.Yb, self.w0
         ysg = np.clip(Yb / Ht, 0, None)
         xl = Xb - lean * Ht * ysg ** 2
@@ -675,6 +691,8 @@ class FireRenderer:
             ph = self.phase[i, k]
             amp = self.pamp[i, k] * pd
             Hi = Ht * self.th[i] * (1 + 0.45 * amp * np.sin(ph))
+            if fk:
+                Hi = Hi * max(1 + _FL_HA * fk * self.fl_h[i, k], 0.3)
             ys = Yb / Hi
             xw = xl - self.tx[i] + 0.35 * w0 * wx * (0.12 + np.clip(ys, 0, 1.5)) * self.flame.warp
             ysw = ys + 0.06 * wy * self.flame.warp
@@ -697,7 +715,8 @@ class FireRenderer:
         T = 1 - np.exp(-1.7 * Sum)
         ct = float(S["color_temp"][k])
         idx = (np.clip(T * ct, 0, 0.999) * (len(self.lut) - 1)).astype(np.int32)
-        emis = self.lut[idx] * (float(S["brightness"][k]) * I ** 0.6)
+        emis = self.lut[idx] * (float(S["brightness"][k]) * I ** 0.6 *
+                                max(1 + _FL_LA * fk * self.fl_l[k], 0.2))
         if blue is not None:
             emis = emis + (np.clip(blue, 0, 1) * self.flame.blue_base * I ** 0.6)[..., None] * \
                 np.array([0.10, 0.22, 1.0], dtype=np.float32)

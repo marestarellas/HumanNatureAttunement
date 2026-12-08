@@ -212,6 +212,9 @@ class Sky:
     horizon_color: Tuple[float, float, float] = (0.78, 0.86, 0.94)
     zenith_color: Tuple[float, float, float] = (0.36, 0.55, 0.78)
     hdri_path: Optional[str] = None   # Tier 2/3 only
+    sun_ref: Optional[float] = None   # sun intensity at which the sky colours hold. When set,
+                                      # sky light scales with sun.intensity / sun_ref. A score
+                                      # track on sun.intensity sets it to the track's base.
 
 
 @dataclass
@@ -470,6 +473,10 @@ def synthesise(
                          seed=seed,
                          components=comp_tuples)
         n_frames = int(round(duration_s * fps))
+        if callable(sun.intensity) and sky.sun_ref is None:
+            from dataclasses import replace as _replace
+            base = float(getattr(sun.intensity, "base", 1.0))
+            sky = _replace(sky, sun_ref=base if base > 0 else 1.0)
         _render_video_numpy(
             ocean=ocean,
             out_mp4=str(out_mp4_p),

@@ -162,7 +162,7 @@ def test_shared_scene_targets_scale_the_scene_setting():
     from HNA.generation import Score, Sine, trees
     from HNA.generation.scenes import SHARED_TARGETS, list_scenes, resolve_score, scene_info
     for name in list_scenes():
-        assert {"light.intensity", "motion.turbulence"} <= set(scene_info(name).shared) <= set(SHARED_TARGETS)
+        assert "light.intensity" in scene_info(name).shared and set(scene_info(name).shared) <= set(SHARED_TARGETS)
     score = (Score(10, 30).add("wind.strength", Sine(0.2), base=1.0, depth=0.5, lo=0.2)
              .add("trees.freq_scale", Sine(0.1), base=1.0, depth=0.1))
     out, notes = resolve_score("trees", score, preset_name="grove")
@@ -188,3 +188,42 @@ def test_shared_light_target_moves_the_fire(tmp_path):
     lum = region_signals(r.out, regions={"all": (0, 0, 1, 1)}, flow=False).signals["luminance"][:, 0]
     drive = np.sin(2 * np.pi * 0.5 * np.arange(lum.size) / 30)
     assert np.corrcoef(drive, lum)[0, 1] > 0.5
+
+
+def test_retuned_presets_keep_the_earlier_ones_by_name():
+    from HNA.generation import fire, trees
+    new, old = fire.get("campfire")[0], fire.get("campfire_regular")[0]
+    assert (old.puff_depth, old.puff_jitter, old.flicker) == (0.35, 0.10, 0.0)
+    assert new.puff_depth < old.puff_depth and new.flicker > 0
+    assert fire.get("candle")[0].puff_depth == 0.0 and fire.get("candle_regular")[0].puff_depth == 0.30
+    assert "flicker" in fire.SCORABLE_FLAME
+    p, q = trees.preset("single_tree"), trees.preset("single_tree_fluttering")
+    assert (q["wind"].turbulence, q["leaves"].flutter, q["dynamics"].twig_hz) == (0.3, 1.0, 5.0)
+    assert p["wind"].turbulence > q["wind"].turbulence and p["leaves"].flutter < 1.0
+    assert set(trees.PRESETS) >= {"grove", "grove_fluttering", "canopy_closeup"}
+    assert trees.preset("canopy_closeup")["leaves"].flutter == 1.0
+
+
+def test_sea_sky_light_follows_a_scored_sun():
+    from dataclasses import replace
+    from HNA.generation.sea import Sky
+    from HNA.generation.sea.render_simple import _sky_color, _sky_gain
+    rays = np.array([[0.0, 0.8, 0.6]])
+    sun_dir, col = np.array([0.0, -1.0, 0.2]), np.ones(3)
+    assert _sky_gain(Sky(), 1.3) == 1.0                                # unset: the sky keeps its colours
+    lit = replace(Sky(), sun_ref=1.0)
+    assert np.allclose(_sky_color(rays, lit, sun_dir, col, 1.3), 1.3 * _sky_color(rays, lit, sun_dir, col, 1.0), atol=1e-3)
+    assert np.allclose(_sky_color(rays, Sky(), sun_dir, col, 1.0), _sky_color(rays, lit, sun_dir, col, 1.0))
+
+
+def test_compare_to_filmed_reads_a_fingerprint():
+    from HNA.generation.reference import FAMILY_OF_SCENE, FILMED, compare_to_filmed, distance_to_filmed
+    assert set(FAMILY_OF_SCENE.values()) <= set(FILMED)
+    med = {m: v["median"] for m, v in FILMED["fire"].items()}
+    t = compare_to_filmed(med, "fire")
+    assert t["inside"].all() and distance_to_filmed(med, "fire") == pytest.approx(0.0, abs=1e-9)
+    off = dict(med, **{"frame_diff.power_theta": 0.57})
+    row = compare_to_filmed(off, "fire").set_index("metric").loc["frame_diff.power_theta"]
+    assert not row["inside"] and row["distance"] > 2
+    with pytest.raises(KeyError):
+        compare_to_filmed(med, "lava")

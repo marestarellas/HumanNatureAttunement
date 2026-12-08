@@ -67,6 +67,7 @@ class Flame:
     warp: float = 1.0                # domain-warp strength (curl of the tongues)
     blue_base: float = 0.0           # blue emission at the flame base (candles)
     rise_scale: float = 1.0          # gas rise speed relative to 1.1 sqrt(g D)
+    flicker: float = 0.0             # broadband 1/f flicker of tongue height and light, up to 14 Hz
 
 
 @dataclass
@@ -98,13 +99,42 @@ class FireScene:
 
 SCORABLE_FLAME = ("intensity", "height_m", "lean", "sway", "turbulence", "puff_hz",
                   "puff_depth", "puff_jitter", "color_temp", "sparks", "roughness",
-                  "brightness")
+                  "brightness", "flicker")
 SCORABLE_SCENE = ("light_gain", "ember_gain", "sss_gain", "flame_exposure", "bloom",
                   "exposure")
 
 
 PRESETS: Dict[str, Tuple[Flame, FireScene]] = {
     "campfire": (
+        Flame(diameter_m=0.6, height_m=1.1, n_tongues=5, spread_m=0.5, puff_depth=0.15,
+              puff_jitter=0.30, roughness=0.45, sparks=6.0, sway=0.04, flicker=1.0),
+        FireScene(kind="campfire", view_height_m=2.4, distance_m=3.0, horizon_frac=0.44,
+                  base_frac=0.80, fuel_height_m=0.12,
+                  logs=((-0.42, 0.05, -0.10, 0.36, 0.15, 0.10, 0.07),
+                        (0.40, 0.05, -0.14, -0.32, 0.16, 0.12, 0.065),
+                        (-0.08, 0.04, -0.36, 0.06, 0.19, 0.24, 0.06)))),
+    "fireplace": (
+        Flame(diameter_m=0.5, height_m=0.6, n_tongues=6, spread_m=0.6, puff_depth=0.05,
+              puff_jitter=0.35, roughness=0.42, sparks=1.5, sway=0.05, flicker=1.0),
+        FireScene(kind="fireplace", view_height_m=1.15, distance_m=1.8, horizon_frac=0.42,
+                  base_frac=0.86, fuel_height_m=0.16, light_gain=1.1, ambient_rgb=(0.002, 0.002, 0.002),
+                  logs=((-0.36, 0.10, -0.06, 0.36, 0.11, -0.02, 0.07),
+                        (-0.30, 0.10, 0.10, 0.34, 0.12, 0.12, 0.065),
+                        (-0.14, 0.21, 0.02, 0.26, 0.23, 0.05, 0.058)))),
+    "candle": (
+        Flame(diameter_m=0.016, height_m=0.042, n_tongues=1, puff_depth=0.0,
+              puff_jitter=0.06, roughness=0.04, turbulence=0.35, sparks=0.0, sway=0.08, flicker=0.4,
+              base_width_at=0.30, warp=0.3, blue_base=0.35, brightness=1.4),
+        FireScene(kind="candle", view_height_m=0.28, distance_m=0.8, horizon_frac=0.40,
+                  base_frac=0.88, fuel_height_m=0.13, candle_radius_m=0.032, wall_gap_m=0.45,
+                  ambient_rgb=(0.003, 0.0028, 0.0025), light_gain=14.0, bloom=0.6)),
+}
+
+# Presets of v0.4 to v0.6: a strong, regular puffing wave at 1.5 / sqrt(D) Hz
+# (about 2 Hz for the campfire, 12 Hz for the candle) and no broadband flicker.
+# They suit a stimulus with one clear flicker rhythm.
+_REGULAR: Dict[str, Tuple[Flame, FireScene]] = {
+    "campfire_regular": (
         Flame(diameter_m=0.6, height_m=1.1, n_tongues=5, spread_m=0.5, puff_depth=0.35,
               puff_jitter=0.10, roughness=0.45, sparks=6.0, sway=0.06),
         FireScene(kind="campfire", view_height_m=2.4, distance_m=3.0, horizon_frac=0.44,
@@ -112,7 +142,7 @@ PRESETS: Dict[str, Tuple[Flame, FireScene]] = {
                   logs=((-0.42, 0.05, -0.10, 0.36, 0.15, 0.10, 0.07),
                         (0.40, 0.05, -0.14, -0.32, 0.16, 0.12, 0.065),
                         (-0.08, 0.04, -0.36, 0.06, 0.19, 0.24, 0.06)))),
-    "fireplace": (
+    "fireplace_regular": (
         Flame(diameter_m=0.5, height_m=0.6, n_tongues=6, spread_m=0.6, puff_depth=0.30,
               puff_jitter=0.08, roughness=0.42, sparks=1.5, sway=0.025),
         FireScene(kind="fireplace", view_height_m=1.15, distance_m=1.8, horizon_frac=0.42,
@@ -120,7 +150,7 @@ PRESETS: Dict[str, Tuple[Flame, FireScene]] = {
                   logs=((-0.36, 0.10, -0.06, 0.36, 0.11, -0.02, 0.07),
                         (-0.30, 0.10, 0.10, 0.34, 0.12, 0.12, 0.065),
                         (-0.14, 0.21, 0.02, 0.26, 0.23, 0.05, 0.058)))),
-    "candle": (
+    "candle_regular": (
         Flame(diameter_m=0.016, height_m=0.042, n_tongues=1, puff_depth=0.30,
               puff_jitter=0.06, roughness=0.04, turbulence=0.35, sparks=0.0, sway=0.05,
               base_width_at=0.30, warp=0.3, blue_base=0.35, brightness=1.4),
@@ -128,6 +158,7 @@ PRESETS: Dict[str, Tuple[Flame, FireScene]] = {
                   base_frac=0.88, fuel_height_m=0.13, candle_radius_m=0.032, wall_gap_m=0.45,
                   ambient_rgb=(0.003, 0.0028, 0.0025), light_gain=14.0, bloom=0.6)),
 }
+PRESETS.update(_REGULAR)
 
 
 def get(name: str) -> Tuple[Flame, FireScene]:
