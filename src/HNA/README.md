@@ -21,10 +21,14 @@ paradigm.
 | --- | --- |
 | A sound or video file as named Signals | `HNA.signals.describe(path)` |
 | Columns of a recording table as a Signal | `HNA.signals.physio.from_table(df, cols, fs, modality)` |
+| Rhythm, 1/f and complexity summary of a signal | `HNA.signals.profile(sig)` |
+| Summary row of a sound or video file | `HNA.signals.fingerprint(path)` |
+| Summary table of a folder of files | `HNA.signals.describe_folder(folder, out=...)` |
 | Features of a signal | `HNA.features.extract(sig, [...], win_sec=...)` |
 | Coupling between two signals | `HNA.coupling.couple(x, y, "plv", win_sec=..., n_surrogates=...)` |
 | Every coupling method on one pair | `HNA.coupling.couple_all(x, y)` |
 | A rendered scene | `HNA.generation.scenes.render_scene("fire", out, score=...)` |
+| A session in PsychoPy with LSL timing | `python -m HNA.experiment.runner protocol.json` |
 | A recorded session as EEG and trials | `HNA.experiment.load_session(path)` |
 
 The module map below lists the functions these entry points call. All of them

@@ -43,82 +43,14 @@ from typing import Dict, Optional, Sequence, Tuple
 import numpy as np
 from scipy.signal import welch, detrend
 from ...core.spectral import spectral_exponent  # noqa: F401  (one copy, in HNA.core)
+from ...core.rhythm import (BANDS, band_profile, welch_spectrum as _spectrum,  # noqa: F401
+                            band_peak as _peak, peak_stability as _peak_stability)
 
 __all__ = ["BANDS", "fingerprint", "band_profile", "spectral_exponent", "codec_peaks"]
 
-BANDS: Dict[str, Tuple[float, float]] = {
-    "hrv_lf": (0.04, 0.15),
-    "breathing": (0.10, 0.50),
-    "hrv_hf": (0.15, 0.40),
-    "cardiac": (0.80, 2.00),
-    "delta": (1.0, 4.0),
-    "theta": (4.0, 8.0),
-    "alpha": (8.0, 13.0),
-    "beta": (13.0, 30.0),
-}
-_TOTAL_LO = 0.02
 _SPATIAL = ("spatial_psd_slope", "fractal_dim", "lacunarity_edges", "spatial_entropy",
             "glcm_contrast", "edge_density")
 _MOTION = ("flow_mag_mean", "flow_dir_entropy", "flow_curl_abs_mean")
-
-
-def _spectrum(x, fs, window_s):
-    x = detrend(np.asarray(x, float))
-    nper = int(min(x.size, round(window_s * fs)))
-    return welch(x, fs=fs, nperseg=nper)
-
-
-def band_profile(x, fs: float, window_s: float = 30.0) -> Dict[str, float]:
-    """Relative power of ``x`` in each band of ``BANDS`` (NaN above Nyquist)."""
-    f, P = _spectrum(x, fs, window_s)
-    df = f[1] - f[0] if f.size > 1 else 1.0
-    total = P[(f >= _TOTAL_LO)].sum()
-    out = {}
-    for name, (lo, hi) in BANDS.items():
-        if hi > fs / 2 or (hi - lo) < df:
-            out[name] = float("nan")
-            continue
-        out[name] = float(P[(f >= lo) & (f < hi)].sum() / total) if total > 0 else float("nan")
-    return out
-
-
-def _peak(f, P, lo, hi):
-    sel = (f >= lo) & (f <= hi)
-    if sel.sum() < 3:
-        return float("nan"), float("nan"), float("nan")
-    fi, Pi = f[sel], P[sel]
-    k = int(np.argmax(Pi))
-    if k == 0 or k == len(Pi) - 1:
-        # maximum on a band edge: the spectrum falls or rises through the band
-        return float("nan"), float("nan"), float("nan")
-    half = Pi[k] / 2
-    # FWHM by linear interpolation on each side
-    left = fi[0]
-    for j in range(k, 0, -1):
-        if Pi[j - 1] < half:
-            left = fi[j - 1] + (half - Pi[j - 1]) / (Pi[j] - Pi[j - 1] + 1e-30) * (fi[j] - fi[j - 1])
-            break
-    right = fi[-1]
-    for j in range(k, len(Pi) - 1):
-        if Pi[j + 1] < half:
-            right = fi[j] + (Pi[j] - half) / (Pi[j] - Pi[j + 1] + 1e-30) * (fi[j + 1] - fi[j])
-            break
-    height = float(Pi[k] / np.median(Pi)) if np.median(Pi) > 0 else float("nan")
-    return float(fi[k]), float(right - left), height
-
-
-def _peak_stability(x, fs, window_s, lo, hi):
-    n = int(round(window_s * fs))
-    if x.size < 2 * n:
-        return float("nan")
-    peaks = []
-    for s in range(0, x.size - n + 1, n // 2):
-        seg = detrend(np.asarray(x[s:s + n], float)) * np.hanning(n)
-        P = np.abs(np.fft.rfft(seg)) ** 2
-        f = np.fft.rfftfreq(n, 1 / fs)
-        sel = (f >= lo) & (f <= hi)
-        peaks.append(f[sel][np.argmax(P[sel])])
-    return float(np.std(peaks))
 
 
 def codec_peaks(x, fs: float, ratio: float = 10.0, max_n: int = 8):

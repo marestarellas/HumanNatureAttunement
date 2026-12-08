@@ -10,6 +10,10 @@
 from .signal import Signal, align, as_pair
 from .windowing import window_starts, sliding
 from .spectral import psd, band_power, spectral_exponent, peak_snr, tag_snr
+from .rhythm import BANDS, band_profile, band_peak, peak_stability
+from .surrogates import make_surrogate, list_surrogates, register_surrogate, surrogate_null
 
 __all__ = ["Signal", "align", "as_pair", "window_starts", "sliding",
-           "psd", "band_power", "spectral_exponent", "peak_snr", "tag_snr"]
+           "psd", "band_power", "spectral_exponent", "peak_snr", "tag_snr",
+           "BANDS", "band_profile", "band_peak", "peak_stability",
+           "make_surrogate", "list_surrogates", "register_surrogate", "surrogate_null"]

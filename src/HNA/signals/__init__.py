@@ -14,6 +14,8 @@ A new modality is one function that returns ``{name: Signal}``, registered
 with ``register_describer`` for environmental files.
 """
 from . import env, physio
-from .env import describe, register_describer, from_score
+from .env import (describe, register_describer, from_score, profile, fingerprint,
+                  register_fingerprint, describe_folder)
 
-__all__ = ["env", "physio", "describe", "register_describer", "from_score"]
+__all__ = ["env", "physio", "describe", "register_describer", "from_score", "profile",
+           "fingerprint", "register_fingerprint", "describe_folder"]

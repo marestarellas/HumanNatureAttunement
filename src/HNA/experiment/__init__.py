@@ -1,6 +1,6 @@
 """From a protocol to a table of results.
 
-- ``protocol``: the session file read by ``scripts/presentation/tagging_session.py``,
+- ``protocol``: the session file read by ``HNA.experiment.runner``,
   as ``Protocol`` and ``Block`` objects with checks and the expected result of
   each block (tagged frequencies, intermodulation terms, stimulus exponents).
 - ``trials``: a recording (``.npz`` or ``.xdf``) as an EEG ``Signal`` plus one

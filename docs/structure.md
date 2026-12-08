@@ -28,12 +28,12 @@ and all of them exchange the same object, the `Signal`.
 
 | Package | Role | Entry points |
 | --- | --- | --- |
-| `HNA.core` | Shared contracts | `Signal`, `align`, `sliding`, `psd`, `spectral_exponent`, `peak_snr`, `tag_snr` |
-| `HNA.signals` | Any modality as Signals | `describe`, `from_score`, `physio.from_table` |
+| `HNA.core` | Shared contracts | `Signal`, `align`, `sliding`, `psd`, `spectral_exponent`, `peak_snr`, `tag_snr`, `band_profile`, `make_surrogate` |
+| `HNA.signals` | Any modality as Signals, and files as summary rows | `describe`, `from_score`, `physio.from_table`, `profile`, `fingerprint`, `describe_folder` |
 | `HNA.features` | One signal to numbers | `extract`, `list_features`, `register_feature` |
 | `HNA.coupling` | Two signals to a coupling value | `couple`, `couple_all`, `list_methods`, `register` |
 | `HNA.generation` | Stimuli with set properties | `Score`, drivers, `scenes.render_scene`, `tagging`, `battery` |
-| `HNA.experiment` | Protocol to results table | `Protocol`, `load_session`, `tag_table`, `trial_table` |
+| `HNA.experiment` | Protocol to results table | `Protocol`, `runner`, `load_session`, `tag_table`, `trial_table` |
 | `HNA.acquisition` | Clocks of a recording | `sync.rebuild_eeg`, `sync.photodiode_lag` |
 | `HNA.stats`, `HNA.surrogates`, `HNA.viz` | Inference and figures | unchanged |
 
@@ -71,6 +71,39 @@ directed methods measure the influence of the first on the second.
 
 The functions of the four family modules (`windowed_xcorr`, `plv_phase_sync`,
 `band_coherence` and the others) keep their signatures and return types.
+
+### Choosing the surrogate
+
+`couple(..., n_surrogates=200, surrogate=name)` takes a name from
+`HNA.core.surrogates`.
+
+| Signal | Surrogate | What it keeps |
+| --- | --- | --- |
+| Broadband (envelope, respiration, heart rate) | `phase_shuffle` | the power spectrum |
+| Aperiodic with slow structure | `time_shift` | the whole waveform |
+| Slow relation, fast structure to keep | `block_shuffle` | the content of each block |
+| Tagged or narrow-band response | `frequency_shift` | the envelope and spectral shape |
+
+A signal dominated by one sinusoid keeps it under `phase_shuffle` and
+`time_shift`, so its phase locking stays high under those nulls.
+`frequency_shift` moves the response a fraction of a hertz away and tests
+whether locking is specific to the stimulus frequency.
+
+## Describing files
+
+```python
+from HNA.signals import describe, profile, fingerprint, describe_folder
+
+sigs = describe("rain.mp4")                 # luminance, frame_diff, flow_mag_mean, ...
+profile(sigs["luminance"])                  # band powers, breathing peak, 1/f exponent, complexity
+fingerprint("rain.mp4")                     # one row: picture, and sound under audio.* keys
+table = describe_folder("clips/", out="clips.csv", workers=6)
+```
+
+`describe` returns time courses, for coupling with a biosignal. `fingerprint`
+returns numbers, for comparing files with each other or a filmed clip with a
+rendered one. `describe_folder` accepts a folder, a list of paths or a CSV
+manifest whose columns (category, licence) are carried into the table.
 
 ## Adding things
 
@@ -110,7 +143,10 @@ nothing else to reach every feature and coupling method.
 the score targets it accepts, and `render_scene` checks a score against them
 before rendering.
 
-**A paradigm.** A block kind in the session runner, and an entry in
+**A surrogate.** A function `fn(x, rng, fs=None, **params)` with
+`HNA.core.surrogates.register_surrogate`. `couple` then accepts its name.
+
+**A paradigm.** A block kind in `HNA.experiment.runner`, and an entry in
 `HNA.experiment.protocol.TAGS_OF` when the tagged frequencies follow from the
 paradigm parameters. `Block.expected()` then tells the analysis which
 frequencies, intermodulation terms and exponents the response should show.
@@ -126,14 +162,17 @@ with brain (did the response follow the stimulus).
 
 ## Limitations
 
-- The session runner (`scripts/presentation/tagging_session.py`) stays a
-  script, because it runs under the PsychoPy interpreter. It reads the same
-  protocol file as `HNA.experiment.Protocol`.
+- `HNA.experiment.runner` holds the session logic and the PsychoPy calls in
+  one module. Its tests cover the tag table and a rehearsal with the
+  simulated device. The drawing code runs only under PsychoPy.
 - `sea`, `fire` and `trees` keep their own `synthesise` functions and
   parameter classes. `render_scene` wraps them and shares only the common
   arguments.
 - `couple` on sliding windows calls the method once per window. The family
   modules' own `windowed_*` functions filter the whole signal first and stay
   the faster choice for phase measures on long recordings.
-- Audio description offers envelope bands only. Video description offers
-  light, motion, texture and modal signals.
+- Descriptors apply to the whole frame of a video and to the mono mix of a
+  sound. Regions, objects and depth layers have no entry point yet
+  (`HNA.modalities.video.per_patch` gives a fixed grid).
+- The sound track of a video is read through ffmpeg, which is an external
+  program. Without it a video row holds the picture only.

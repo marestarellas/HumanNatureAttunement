@@ -59,10 +59,7 @@ def test_render_and_validate_multitarget(tmp_path):
 
 
 def test_psychopy_runner_matches_toolbox():
-    spec = importlib.util.spec_from_file_location(
-        "psychopy_tagging", ROOT / "scripts" / "presentation" / "psychopy_tagging.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    from HNA.experiment import paradigm_draw as mod
     target = tg.Target(8.57, phase_rad=1.1, waveform="sine", depth=0.8)
     d = tg.Flicker(target=target, **SMALL).to_dict()["target"]
     t = np.arange(120) / 60.0

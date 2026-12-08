@@ -4,6 +4,58 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.6.0 (2026-12)
+
+v0.6.0 completes the description of environmental files, adds null models
+for tagged responses and moves the session runner into the package. Every
+public name of v0.5.0 keeps its import path, signature and output, except the
+default output of `describe` on a sound file, which gains nine descriptor
+Signals beside the envelope bands. The modules a v0.2.0 analysis imports stay
+as they were in v0.5.0.
+
+Added:
+- `HNA.signals.audio.audio_descriptors`: frame-wise loudness, spectral
+  centroid, bandwidth, flatness, flux, spectral slope and the level in three
+  carrier ranges, at 50 frames per second. `describe` on a sound file returns
+  them with the envelope bands (`envelopes=False` or `descriptors=False`
+  selects one set). `read_audio` reads the sound track of a video through
+  ffmpeg.
+- `HNA.signals.profile(sig)`: relative power per physiological band,
+  breathing-band peak (frequency, width, height, stability), 1/f exponent and
+  three complexity measures of any slow Signal.
+- `HNA.signals.fingerprint(path)`: the summary row of a file. A video row
+  holds `HNA.modalities.video.fingerprint` and, when the file has a sound
+  track, the sound's row under `audio.` keys. `register_fingerprint` adds a
+  modality. A sound below -90 dB RMS gives `silent=True` and no other
+  measure, and a file with no sound stream gives `has_audio=False`.
+- `HNA.signals.describe_folder(source, out=...)`: one row per file of a
+  folder, a list or a CSV manifest, in parallel when asked, with failed files
+  kept as rows that carry the error. Script
+  `scripts/corpus/describe_folder.py`.
+- `HNA.core.rhythm`: `BANDS`, `band_profile`, `band_peak`, `peak_stability`
+  and `welch_spectrum`, shared by `profile` and the video fingerprint.
+- `HNA.core.surrogates`: surrogate generators by name (`phase_shuffle`,
+  `time_shift`, `block_shuffle`, `frequency_shift`), `make_surrogate`,
+  `register_surrogate` and `surrogate_null`. `couple(..., surrogate=name,
+  surrogate_params={...})` accepts all of them. `frequency_shift` is the null
+  for a tagged or narrow-band response. In the test case (10 Hz response, 40
+  s, band of 1 Hz) the phase-locking value is 0.97, its null mean is 0.96
+  under `phase_shuffle` and 0.07 under `frequency_shift`, and
+  `frequency_shift` gives 5% false positives on noise at the 0.05 level.
+- `HNA.experiment.runner` (the session runner) and
+  `HNA.experiment.paradigm_draw` (live drawing of the tagging paradigms).
+  `python -m HNA.experiment.runner protocol.json` runs a session where the
+  toolbox is installed.
+
+Changed:
+- `scripts/presentation/tagging_session.py` and `psychopy_tagging.py` are
+  launchers that add `src` to the path and call the modules above. Their
+  command lines are unchanged.
+- The runner takes the tagged frequencies of a paradigm from
+  `HNA.experiment.protocol.TAGS_OF`, the table the analysis reads.
+- `couple` draws its surrogates through `HNA.core.surrogates`. Results for
+  `phase_shuffle` and `time_shift` equal those of v0.5.0 at the same seed.
+
 ## v0.5.0 (2026-12)
 
 v0.5.0 gives the toolbox shared contracts: one signal object, one entry point

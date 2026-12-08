@@ -34,7 +34,7 @@ import numpy as np
 from ..core.signal import as_pair
 from ..core.windowing import sliding
 from ..dsp import interpolate_nan
-from ..surrogates import surrogate_test
+from ..core.surrogates import surrogate_null
 from .linear import windowed_xcorr
 from .oscillatory import (band_coherence, plv_phase_sync, wpli_phase_sync,
                           tort_modulation_index, canolty_mvl)
@@ -135,7 +135,7 @@ def list_methods(family: Optional[str] = None) -> List[str]:
 def couple(x, y, method: str = "xcorr", fs: Optional[float] = None,
            win_sec: Optional[float] = None, step_sec: Optional[float] = None,
            n_surrogates: int = 0, surrogate: str = "phase_shuffle", seed: Optional[int] = 0,
-           **params) -> CouplingResult:
+           surrogate_params: Optional[dict] = None, **params) -> CouplingResult:
     """Coupling between ``x`` and ``y`` with one registered method.
 
     Parameters
@@ -146,7 +146,10 @@ def couple(x, y, method: str = "xcorr", fs: Optional[float] = None,
     win_sec, step_sec : with ``win_sec``, the method runs on sliding windows
         (``step_sec`` defaults to half a window)
     n_surrogates : above 0, a surrogate test of ``value`` (``y`` is replaced
-        by ``surrogate`` copies, ``"phase_shuffle"`` or ``"time_shift"``)
+        by ``surrogate`` copies, a name from ``HNA.core.surrogates``:
+        ``"phase_shuffle"`` for broadband signals, ``"time_shift"`` for
+        aperiodic ones, ``"frequency_shift"`` for tagged or narrow-band
+        responses, ``"block_shuffle"``). ``surrogate_params`` go to it.
     params : passed to the method
     """
     m = get_method(method)
@@ -178,8 +181,9 @@ def couple(x, y, method: str = "xcorr", fs: Optional[float] = None,
                   if np.isscalar(res[0][1][k])}
     p = z = null = None
     if n_surrogates > 0:
-        _, null, p, z = surrogate_test(stat, x, y, n=n_surrogates, method=surrogate,
-                                       higher_is_better=m.higher_is_stronger, rng_seed=seed)
+        _, null, p, z = surrogate_null(stat, x, y, n=n_surrogates, method=surrogate, fs=fs,
+                                       higher_is_stronger=m.higher_is_stronger, seed=seed,
+                                       **(surrogate_params or {}))
     return CouplingResult(method=m.name, family=m.family, value=float(value),
                           higher_is_stronger=m.higher_is_stronger, times_s=times, values=values,
                           p=p, z=z, null=null, extras=extras,
