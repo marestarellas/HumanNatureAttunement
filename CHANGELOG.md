@@ -4,6 +4,36 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.8.0 (2026-12)
+
+v0.8.0 adds a fourth scene, clear shallow water seen from above.
+
+Added:
+- `HNA.generation.water`: a stream bed, shore or rock pool rendered from four
+  optical effects on a moving surface. The bottom is refracted through the
+  surface, sunlight is focused into caustics on the bed, the surface mirrors
+  sky, clouds and foliage, and the water veils the bottom with depth.
+- One scene with six presets, each a set of `Water`, `Light` and `Bottom`
+  values: `granite_ripples`, `golden_sand`, `pebble_pool`, `slate_film`,
+  `blue_rapids` and `murky_shallow`. `render_scene("water", out,
+  preset=...)` renders them, and the shared targets `light.intensity`,
+  `motion.turbulence` and `wind.strength` map to the sun, the ripple
+  steepness and the current.
+- Surface layers: ripples (travelling and standing), long undulations
+  (`swell`), fine capillary trains (`micro`), calm and rough zones that drift
+  with the current (`patchiness`), bending of the pattern around the stones
+  (`warp`), and foam born on steep water (`foam`).
+- Motion controls: `tempo` (speed of the waves relative to free ripples of
+  that size) and `drift` (share of the current speed at which the ripple
+  pattern travels). Free centimetre ripples move near 8 Hz, which a 30 frames
+  per second clip shows as flicker, so the default tempo is 0.15.
+- Bed: procedural pebbles, granite, sand or slate, or a picture of a real bed
+  (`Bottom.image`), with relief and a bank that rises out of the water.
+- Score targets `water.<field>` and `light.<field>` for depth, clarity,
+  steepness, current, tempo, layers, foam, sun, sky, caustics, reflection,
+  foliage, clouds, glints and exposure.
+- `quality` of `"draft"`, `"standard"` or `"fine"` (supersampling 1, 1.5, 2).
+
 ## v0.7.0 (2026-12)
 
 v0.7.0 retunes the fire and tree scenes against filmed footage and makes the

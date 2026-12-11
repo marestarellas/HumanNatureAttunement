@@ -234,3 +234,25 @@ def _trees(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
     r = trees.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
                          score=score, regions=regions, seed=seed, codec=codec, **kw)
     return SceneResult("trees", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))
+
+
+def _water_defaults(preset="pebble_pool", water=None, light=None, **kw):
+    from . import water as _w
+    pw, pl, _, _ = _w.get(preset)
+    wt, lt = water or pw, light or pl
+    return {"light.sun_intensity": lt.sun_intensity, "water.steepness": wt.steepness,
+            "water.flow_ms": wt.flow_ms}
+
+
+@register_scene("water", targets=("water.", "light.sun", "light.sky", "light.caustics", "light.reflection",
+                                  "light.canopy", "light.clouds", "light.glints", "light.exposure", "image."),
+                description="Clear shallow water from above (presets granite_ripples, golden_sand, "
+                            "pebble_pool, slate_film, blue_rapids, murky_shallow)",
+                shared={"light.intensity": "light.sun_intensity", "motion.turbulence": "water.steepness",
+                        "wind.strength": "water.flow_ms"},
+                defaults=_water_defaults)
+def _water(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
+    from . import water
+    r = water.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
+                         score=score, regions=regions, seed=seed, codec=codec, **kw)
+    return SceneResult("water", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))

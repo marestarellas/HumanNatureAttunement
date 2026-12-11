@@ -172,11 +172,16 @@ A score addresses a scene at two levels.
 | Shared, on the frame | `image.gain`, `image.warmth`, `image.contrast`, `image.saturation` | absolute, the same in every scene |
 | Scene-specific | `fire.puff_hz`, `trees.freq_scale`, `components[1].amplitude_m`, `sky.cloud_cover`, ... | the scene's own units |
 
-| Shared target | sea | fire | trees |
-| --- | --- | --- | --- |
-| `light.intensity` | `sun.intensity` | `fire.brightness` | `sun.intensity` |
-| `motion.turbulence` | (none) | `fire.turbulence` | `wind.turbulence` |
-| `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` |
+| Shared target | sea | fire | trees | water |
+| --- | --- | --- | --- | --- |
+| `light.intensity` | `sun.intensity` | `fire.brightness` | `sun.intensity` | `light.sun_intensity` |
+| `motion.turbulence` | (none) | `fire.turbulence` | `wind.turbulence` | `water.steepness` |
+| `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` | `water.flow_ms` |
+
+A scene with several looks keeps them as presets of one scene. `water` has
+six (granite ripples, golden sand, pebble pool, slate film, blue rapids, murky
+shallow). They share one renderer and one parameter set, so a score written
+for one preset runs on the others.
 
 One score with shared targets runs on any scene that supports them, and a
 score can mix both levels. A modulation that exists in one scene only, such
@@ -214,7 +219,11 @@ with brain (did the response follow the stimulus).
   the leaves only. `image.gain` changes the frame by the same amount in every
   scene.
 - The rendered scenes match filmed footage in part. `docs/scene_tuning.md`
-  lists each measure.
+  lists each measure. The water scene has no filmed comparison yet.
+- The water scene draws ripples on a flat surface. Breaking water, splashes
+  and bubbles under the surface are outside its model, and its foam is a
+  drifting texture. A frame of 640 x 400 takes about half a second at
+  standard quality.
 - `couple` on sliding windows calls the method once per window. The family
   modules' own `windowed_*` functions filter the whole signal first and stay
   the faster choice for phase measures on long recordings.
