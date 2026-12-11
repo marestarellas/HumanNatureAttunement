@@ -179,8 +179,8 @@ A score addresses a scene at two levels.
 | `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` | `water.flow_ms` |
 
 A scene with several looks keeps them as presets of one scene. `water` has
-six (granite ripples, golden sand, pebble pool, slate film, blue rapids, murky
-shallow). They share one renderer and one parameter set, so a score written
+ten (granite ripples, golden sand, pebble pool, slate film, blue rapids, murky
+shallow, turquoise lagoon, forest stream, blue cove, moss brook). They share one renderer and one parameter set, so a score written
 for one preset runs on the others.
 
 One score with shared targets runs on any scene that supports them, and a

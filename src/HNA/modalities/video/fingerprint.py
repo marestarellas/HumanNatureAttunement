@@ -16,7 +16,12 @@ motion energy, ``flow_mag_mean`` for motion speed):
   stability (SD of the peak across half-overlapping windows, for clips of
   at least two windows);
 - the spectral exponent beta of a 1/f^beta fit, DFA alpha, multiscale
-  entropy area and permutation entropy.
+  entropy area and permutation entropy;
+- the peaks that stand above the 1/f part (``n_peaks``, ``peak1_hz``,
+  ``peak1_db``, ...), the exponent with those peaks left out
+  (``beta_floor``), and with ``asked`` frequencies whether each is present
+  and how much of the variance it carries (``at_0.3.present``,
+  ``at_0.3.share``), from ``HNA.core.rhythm.retrieve``.
 
 Per clip: the breathing-band peak of the mean pixel spectrum, the pixel
 coherence index, the breathing-band peak of the timestack (one image column
@@ -44,7 +49,8 @@ import numpy as np
 from scipy.signal import welch, detrend
 from ...core.spectral import spectral_exponent  # noqa: F401  (one copy, in HNA.core)
 from ...core.rhythm import (BANDS, band_profile, welch_spectrum as _spectrum,  # noqa: F401
-                            band_peak as _peak, peak_stability as _peak_stability)
+                            band_peak as _peak, peak_stability as _peak_stability,
+                            retrieve, rhythm_keys)
 
 __all__ = ["BANDS", "fingerprint", "band_profile", "spectral_exponent", "codec_peaks"]
 
@@ -83,7 +89,7 @@ def fingerprint(path: str,
                 signals: Sequence[str] = ("luminance", "frame_diff", "flow_mag_mean"),
                 window_s: float = 30.0, beta_band: Tuple[float, float] = (0.05, 5.0),
                 target_long: int = 192, return_spectra: bool = False,
-                features=None) -> dict:
+                features=None, asked: Sequence[float] = ()) -> dict:
     """Fingerprint one clip (see the module docstring). ``features`` reuses a
     ``quantify_video`` result computed with flow, spatial descriptors and the
     pixel spectrum."""
@@ -115,6 +121,8 @@ def fingerprint(path: str,
         out[f"{s}.breathing_peak_sd_hz"] = _peak_stability(x, fs, window_s, br_lo, br_hi)
         lo, hi = max(beta_band[0], 3.0 / T), min(beta_band[1], 0.4 * fs)
         out[f"{s}.beta"] = spectral_exponent(x, fs, lo, hi)
+        for k, v in rhythm_keys(retrieve(x, fs, asked=asked, band=beta_band)).items():
+            out[f"{s}.{k}"] = v
         cx = feats.complexity.get(s, {})
         for k in ("dfa_alpha", "mse_area", "perm_entropy"):
             out[f"{s}.{k}"] = float(cx.get(k, np.nan))

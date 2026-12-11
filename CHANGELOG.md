@@ -4,6 +4,31 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.9.0 (2026-12)
+
+v0.9.0 adds rhythm retrieval as swappable parts, and four water presets.
+
+Added:
+- `HNA.core.rhythm`: `spectrum` (methods `periodogram`, `welch`,
+  `multitaper`, more through `register_spectrum`), `aperiodic` (methods
+  `linear`, `robust`, `fooof`, more through `register_aperiodic`),
+  `spectral_peaks` (peaks above the 1/f part, tested against chi-square
+  noise), `sine_fit` (amplitude and phase at exact frequencies), `relation`
+  (names a harmonic, a sum or a difference of the asked frequencies) and
+  `retrieve`, which runs them together on one time course.
+- `HNA.signals.rhythm`: `rhythms` for one Signal, `rhythm_table` for every
+  measure of a file with one row each, `region_agreement` for the whole frame
+  of a video against the tiles of a grid, and `VIDEO_FAMILIES`, which groups
+  the video measures into light, colour, texture, motion energy, flow and
+  pattern.
+- `profile`, the video fingerprint and `fingerprint_regions` gain the keys
+  `beta_floor`, `floor_r2`, `n_peaks`, `peak1_hz` to `peak3_db`, and
+  `at_<hz>.*` for frequencies passed as `asked`. Existing keys keep their
+  values.
+- Water presets `turquoise_lagoon`, `forest_stream`, `blue_cove` and
+  `moss_brook`.
+- `docs/rhythm_retrieval.md`.
+
 ## v0.8.0 (2026-12)
 
 v0.8.0 adds a fourth scene, clear shallow water seen from above.

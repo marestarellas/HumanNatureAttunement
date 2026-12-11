@@ -26,7 +26,8 @@ waves relative to free ripples of that size. Free centimetre ripples move near
 itself travels. Over a stream bed the pattern stands almost still.
 
 The looks are presets of this one scene (``PRESETS``): granite ripples, golden
-sand, pebble pool, slate film, blue rapids and murky shallow.
+sand, pebble pool, slate film, blue rapids, murky shallow, turquoise lagoon,
+forest stream, blue cove and moss brook.
 
     from HNA.generation import water
     water.synthesise("stream.mp4", duration_s=20, preset="golden_sand")
@@ -155,6 +156,36 @@ PRESETS: Dict[str, Tuple[Water, Light, Bottom, float]] = {
               swell=0.5, micro=0.2, patchiness=0.5, warp=0.3),
         Light(sun_intensity=1.6, sky_intensity=0.16, reflection=0.8, view_angle_deg=18, glints=0.5),
         Bottom(kind="pebbles", scale_cm=5.0, relief=0.5), 0.6),
+    "turquoise_lagoon": (      # waist-deep clear water over pale sand, a wide slow caustic net
+        Water(depth_m=0.45, visibility_m=1.8, tint=(0.04, 0.50, 0.55), ripple_cm=9.0, ripple_range=3.5,
+              steepness=0.10, flow_ms=0.08, spread_deg=180, standing=0.15, swell=0.8, micro=0.2,
+              patchiness=0.3, warp=0.2, tempo=0.12),
+        Light(sun_intensity=1.45, sun_elevation_deg=70, sky_intensity=0.2, reflection=0.5, view_angle_deg=10,
+              sky_color=(0.35, 0.75, 0.95), caustics=1.1, glints=0.5),
+        Bottom(kind="sand", scale_cm=9.0, relief=0.3, brightness=1.25), 1.2),
+    "forest_stream": (         # tea-coloured water over pebbles under trees, dappled light
+        Water(depth_m=0.18, visibility_m=0.9, tint=(0.36, 0.20, 0.05), ripple_cm=4.5, ripple_range=3.0,
+              steepness=0.11, flow_ms=0.3, flow_dir_deg=-15, standing=0.6, swell=0.9, micro=0.2,
+              patchiness=0.7, warp=0.7, tempo=0.1),
+        Light(sun_intensity=1.4, sky_intensity=0.3, reflection=1.6, canopy=0.6, clouds=0.2,
+              view_angle_deg=42, sun_color=(1.0, 0.9, 0.7), sky_color=(0.5, 0.7, 0.9), caustics=0.9,
+              env_scale=3.5, glints=0.8),
+        Bottom(kind="pebbles", scale_cm=6.0, relief=0.6, brightness=0.9), 0.7),
+    "blue_cove": (             # deep clear sea water over boulders, a broad slow light net in blue
+        Water(depth_m=0.6, visibility_m=1.3, tint=(0.02, 0.20, 0.50), ripple_cm=10.0, ripple_range=3.5,
+              steepness=0.11, flow_ms=0.1, spread_deg=180, standing=0.2, swell=1.0, micro=0.2,
+              patchiness=0.4, warp=0.3, tempo=0.1),
+        Light(sun_intensity=1.7, sun_elevation_deg=62, sky_intensity=0.25, reflection=0.7, view_angle_deg=15,
+              sky_color=(0.20, 0.45, 0.95), caustics=1.1, glints=0.6),
+        Bottom(kind="pebbles", scale_cm=14.0, relief=0.8, brightness=0.9), 1.6),
+    "moss_brook": (            # green shaded water over granite, fine light threads between leaf shadows
+        Water(depth_m=0.14, visibility_m=1.1, tint=(0.10, 0.30, 0.08), ripple_cm=3.5, ripple_range=3.0,
+              steepness=0.14, flow_ms=0.35, flow_dir_deg=20, standing=0.7, swell=0.7, micro=0.25,
+              patchiness=0.8, warp=0.8, tempo=0.09),
+        Light(sun_intensity=1.5, sky_intensity=0.22, reflection=1.2, canopy=0.7, clouds=0.1,
+              view_angle_deg=38, sun_color=(0.95, 1.0, 0.75), sky_color=(0.45, 0.75, 0.55), caustics=1.2,
+              env_scale=3.0, glints=0.7),
+        Bottom(kind="granite", scale_cm=7.0, relief=0.5, brightness=0.9), 0.5),
 }
 
 

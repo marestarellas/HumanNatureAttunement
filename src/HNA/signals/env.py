@@ -168,14 +168,19 @@ def from_score(score, fps: Optional[float] = None) -> Dict[str, Signal]:
 # --------------------------------------------------------------------------------------
 def profile(sig, fs: Optional[float] = None, window_s: float = 30.0,
             beta_band: Tuple[float, float] = (0.05, 5.0), bands=None,
-            complexity: bool = True, peak_band: str = "breathing") -> Dict[str, float]:
+            complexity: bool = True, peak_band: str = "breathing", peaks: bool = True,
+            asked: Tuple[float, ...] = ()) -> Dict[str, float]:
     """Rhythm, 1/f and complexity summary of one slow Signal (or array with ``fs``).
 
     Keys: ``power_<band>`` (relative power per band of ``HNA.core.rhythm.BANDS``),
     ``<peak_band>_peak_hz``, ``_fwhm_hz``, ``_height`` and ``_sd_hz``, ``beta``
     (1/f exponent over ``beta_band``, limited by the duration and the Nyquist
     frequency), and with ``complexity`` the DFA exponent, the multiscale
-    entropy area and the permutation entropy.
+    entropy area and the permutation entropy. With ``peaks``, the keys of
+    ``HNA.core.rhythm.rhythm_keys``: ``beta_floor`` (1/f exponent with peaks
+    left out), ``n_peaks`` and the three strongest peaks above the 1/f part
+    (``peak1_hz``, ``peak1_db``, ...), and ``at_<hz>.*`` for each frequency in
+    ``asked``.
     """
     from ..core.rhythm import BANDS, band_peak, band_profile, peak_stability, welch_spectrum
     from ..core.spectral import spectral_exponent
@@ -198,6 +203,9 @@ def profile(sig, fs: Optional[float] = None, window_s: float = 30.0,
     out[f"{peak_band}_peak_sd_hz"] = peak_stability(x, fs, window_s, lo, hi)
     b_lo, b_hi = max(beta_band[0], 3.0 / T), min(beta_band[1], 0.4 * fs)
     out["beta"] = spectral_exponent(x, fs, b_lo, b_hi) if b_hi > b_lo else float("nan")
+    if peaks:
+        from ..core.rhythm import retrieve, rhythm_keys
+        out.update(rhythm_keys(retrieve(x, fs, asked=asked, band=beta_band)))
     if complexity:
         from ..modalities.video.temporal_complexity import complexity_summary
         cx = complexity_summary(x, fs)
