@@ -129,7 +129,8 @@ toolbox environment.
 Build the stimuli once and one protocol per participant.
 
 ```
-uv run python scripts/acquisition/make_onef.py experiments/onef --participant 01 --design combined --refresh 60
+uv run python scripts/acquisition/make_onef.py experiments/onef --participant 01 --design replication --refresh 60
+uv run python scripts/acquisition/make_onef.py experiments/onef --participant 01 --design generalisation --refresh 60
 ```
 
 Rehearse without a headset. The simulator answers the trials with a response
@@ -139,7 +140,7 @@ refresh rate, replace `--fullscreen` with `--pace`.
 ```
 PY scripts/acquisition/simulate_unicorn.py --onef-bank experiments/onef/stimuli/bank.npz
 PY scripts/acquisition/record_lsl.py data/rehearsal.npz
-PY scripts/presentation/onef_session.py experiments/onef/sub-01.json --auto --fullscreen --no-audio
+PY scripts/presentation/onef_session.py experiments/onef/sub-01_replication.json --auto --fullscreen --no-audio
 uv run python scripts/acquisition/onef_report.py data/rehearsal.npz
 ```
 
@@ -148,7 +149,7 @@ Record a participant.
 ```
 gteclsl stream --montage unicorn --aux
 PY scripts/acquisition/record_lsl.py data/sub-01_onef.npz
-PY scripts/presentation/onef_session.py experiments/onef/sub-01.json --fullscreen --monitor <calibrated monitor>
+PY scripts/presentation/onef_session.py experiments/onef/sub-01_replication.json --fullscreen --monitor <calibrated monitor>
 uv run python scripts/acquisition/onef_report.py data/sub-01_onef.npz
 ```
 
@@ -160,7 +161,7 @@ the frame times and the staircases next to the protocol.
 Without a recording, `simulate_onef.py` writes a whole simulated session.
 
 ```
-uv run python scripts/acquisition/simulate_onef.py experiments/onef/sub-01.json data/sim.npz --model exponent --slope 0.05
+uv run python scripts/acquisition/simulate_onef.py experiments/onef/sub-01_replication.json data/sim.npz --model exponent --slope 0.05
 ```
 
 ## Before a session
@@ -249,9 +250,9 @@ paper found for light.
 The simulated group above confirms that the analysis reaches the z values of
 the paper at that per-trial slope with 24 participants and 432 trials.
 
-A full replication with 432 disk trials per participant and a second visit
-for `generalisation` gives each question the trial count of the paper.
-`combined` answers both in one visit with more participants.
+The study uses two visits per participant, `replication` first and
+`generalisation` second, so the disk has the 432 trials of the paper and each
+scene condition 216. `combined` remains for a single-visit pilot.
 
 ## What a linear response predicts
 

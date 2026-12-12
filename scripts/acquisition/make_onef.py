@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Build the spectral-exponent tracking task: shared stimuli and one protocol per participant.
 
-    python make_onef.py onef --participant 01 --design combined --refresh 60
+    python make_onef.py onef --participant 01 --design replication --refresh 60
 
 The first call renders the shared stimuli into ``<out>/stimuli`` (the series
 and sound carriers in ``bank.npz``, six clips of 30 s at 60 frames per second
 and their whole-frame measures in ``clips.npz``). Later calls reuse them and
-write ``<out>/sub-<participant>.json``.
+write ``<out>/sub-<participant>_<design>.json``.
 
 Designs (blocks of 36 trials, attention alternating from block to block)
     replication     12 blocks of the disk and white noise, as in Waschke et al. (2021)
@@ -68,7 +68,7 @@ def main() -> None:
         raise SystemExit("scene blocks need the rendered clips. Run without --no-clips.")
 
     proto = onef.design(a.participant, n_noise, n_scene, a.refresh, a.trials, bank=bank)
-    path = onef.save_protocol(proto, a.out / f"sub-{a.participant}.json")
+    path = onef.save_protocol(proto, a.out / f"sub-{a.participant}_{a.design}.json")
     trials = onef.all_trials(proto)
     tm = proto["timing"]
     minutes = sum(t["dur_s"] + t["iti_s"] + tm["cue_to_onset_s"] for t in trials) / 60
