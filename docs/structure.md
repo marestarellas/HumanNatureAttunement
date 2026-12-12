@@ -34,6 +34,7 @@ and all of them exchange the same object, the `Signal`.
 | `HNA.coupling` | Two signals to a coupling value | `couple`, `couple_all`, `list_methods`, `register` |
 | `HNA.generation` | Stimuli with set properties | `Score`, drivers, `scenes.render_scene`, `tagging`, `battery` |
 | `HNA.experiment` | Protocol to results table | `Protocol`, `runner`, `load_session`, `tag_table`, `trial_table` |
+| `HNA.experiment.onef*` | Spectral-exponent tracking task (`docs/onef_experiment.md`) | `onef.design`, `onef_runner`, `onef_analysis.tracking`, `onef_sim.simulate_recording` |
 | `HNA.acquisition` | Clocks of a recording | `sync.rebuild_eeg`, `sync.photodiode_lag` |
 | `HNA.stats`, `HNA.surrogates`, `HNA.viz` | Inference and figures | unchanged |
 
@@ -178,6 +179,12 @@ A score addresses a scene at two levels.
 | `motion.turbulence` | (none) | `fire.turbulence` | `wind.turbulence` | `water.steepness` |
 | `wind.strength` | (use `sea.macros.wind_gusts`) | `fire.sway` | `wind.speed_ms` | `water.flow_ms` |
 
+| Shared target | sky | grass | rain |
+| --- | --- | --- | --- |
+| `light.intensity` | `sun.intensity` | `sun.intensity` | `sky.intensity` |
+| `motion.turbulence` | `clouds.evolution` | `wind.gustiness` | `rain.rate` |
+| `wind.strength` | `clouds.wind_ms` | `wind.speed_ms` | `rain.slant_deg` |
+
 A scene with several looks keeps them as presets of one scene. `water` has
 ten (granite ripples, golden sand, pebble pool, slate film, blue rapids, murky
 shallow, turquoise lagoon, forest stream, blue cove, moss brook). They share one renderer and one parameter set, so a score written
@@ -185,6 +192,12 @@ for one preset runs on the others. `fire` has eleven. Six use the natural flame
 model (woodfire, hearth, log closeup, flame curtain, bonfire, glowing embers)
 and five use drawn tongues (campfire, fireplace, candle, blue burner, spirit
 bowl), plus the three `*_regular` presets with one clear puffing rhythm.
+`trees` has eleven (single tree, grove, canopy closeup, leaf closeup, golden
+canopy, birch grove, weeping willow, autumn maple, conifer stand, forest
+interior, winter oak), built from species, crown, leaf and season parameters.
+`sky` (cumulus, overcast breaking, sunset, cirrus, overhead closeup), `grass`
+(meadow, wheat field, flower meadow, blades closeup, wheat ears closeup) and
+`rain` (pond, puddle, downpour, dark streaks, window pane) have five each.
 
 One score with shared targets runs on any scene that supports them, and a
 score can mix both levels. A modulation that exists in one scene only, such

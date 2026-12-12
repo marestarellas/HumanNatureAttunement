@@ -9,6 +9,16 @@
 - ``analysis``: measures of each trial against what its stimulus contained
   (signal-to-noise ratio at each expected frequency, spectral exponent).
 
+
+The spectral-exponent tracking task (Waschke et al. 2021, with rendered
+scenes) has modules of its own, described in ``docs/onef_experiment.md``.
+
+- ``onef``: design, series, sound carriers, and what each trial presents.
+- ``onef_stimuli``: the rendered clips and their whole-frame measures.
+- ``onef_runner``: the session in PsychoPy, with the adaptive target.
+- ``onef_analysis``: single-trial EEG exponents, tracking, attention.
+- ``onef_sim``: a simulated recording with a known link to the stimulus.
+
 The clock reconstruction lives in ``HNA.acquisition.sync``.
 """
 from .protocol import Block, Protocol

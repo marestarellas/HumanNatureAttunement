@@ -15,6 +15,13 @@ follows the patch state on ``HNA_frames``. The true delays are printed, so
 
     "C:\\Program Files\\PsychoPy\\python.exe" simulate_unicorn.py --photodiode-channel 0
 
+With ``--onef-bank <stimuli/bank.npz>`` it also answers the trials of the
+spectral-exponent tracking task (``HNA.experiment.onef``): the light series of
+each trial reaches PO7, Oz and PO8 and the sound series Fz and Cz through the
+``band`` response function of ``HNA.experiment.onef_sim``. With that response
+the EEG exponent falls as the stimulus exponent rises, so a rehearsal has a
+known result to find.
+
 Needs numpy and pylsl.
 """
 from __future__ import annotations
@@ -45,8 +52,37 @@ def main() -> None:
     ap.add_argument("--photodiode-channel", type=int, default=None, help="channel index that carries the patch")
     ap.add_argument("--duration", type=float, default=0.0, help="stop after this many seconds (0: run on)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--onef-bank", default=None, help="stimulus bank of the spectral-exponent task")
+    ap.add_argument("--onef-uv", type=float, default=4.0, help="size of the response to the task stimuli")
     args = ap.parse_args()
     rng = np.random.default_rng(args.seed)
+    onef_resp = []                 # (start time, samples x 8) of the responses to task trials
+    if args.onef_bank:
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+        from HNA.experiment import onef, onef_sim
+        bank = onef.load_bank(args.onef_bank)
+        h_v, h_a = onef_sim._kernel("band", 0.10), onef_sim._kernel("band", 0.09)
+
+        def onef_response(ev, t_flip):
+            tr = ev["cond"]
+            depth, mod = tr.get("depth"), tr["target"]["modality"]
+            v = onef.trial_measure(bank, tr, depth if mod == "visual" else None)
+            if tr["cond_v"] == "disk":
+                sv = (v - 0.75) / 0.25
+            elif tr["cond_v"] == "scene_light":
+                sv = (v / onef.clip_reference(bank, onef.clip_name(tr)) - 0.75) / 0.25
+            else:
+                sv = (v / float(np.mean(bank[f"clip_{onef.clip_name(tr)}_frame_change"])) - 1.0) / 0.1
+            m = onef.trial_modulator_a(bank, tr, depth if mod == "auditory" else None)
+            n = int(round(tr["dur_s"] * FS))
+            tt = np.arange(n) / FS
+            dv = sv[np.minimum((tt * onef.FPS_V).astype(int), sv.size - 1)]
+            da = np.interp(tt, np.arange(m.size) / onef.FS_MOD_A, (m - 0.55) / 0.45)
+            y = (np.outer(np.convolve(dv, h_v), onef_sim.GAIN_V) + np.outer(np.convolve(da, h_a), onef_sim.GAIN_A))
+            onef_resp.append((t_flip + D + 0.03, args.onef_uv * y))
+            del onef_resp[:-4]
 
     info = StreamInfo(args.name, "EEG", 8, FS, "float32", "sim_unicorn")
     chans = info.desc().append_child("channels")
@@ -96,6 +132,8 @@ def main() -> None:
                     ev = json.loads(m)
                 except ValueError:
                     continue
+                if ev.get("ev") == "trial_start" and ev.get("part") == "onef" and args.onef_bank:
+                    onef_response(ev, t)
                 if ev.get("ev") == "trial_start":
                     extra = list(ev.get("audio_hz", [])) + list(ev.get("im_hz", []))
                     trials.setdefault(ev["trial"], dict(ft=[], fk=[])).update(
@@ -142,6 +180,11 @@ def main() -> None:
                 ts = (fk[ii] + frac) / tr["refresh"]
                 for f, ph, g in zip(tr["freqs"], tr["phases"], tr["gains"]):
                     x[on] += np.outer(g * np.sin(2 * np.pi * f * ts + ph), GAIN)
+        for t_r, y in onef_resp:
+            i = np.round((t - t_r) * FS).astype(int)
+            ok = (i >= 0) & (i < y.shape[0])
+            if ok.any():
+                x[ok] += y[i[ok]]
         if args.photodiode_channel is not None:
             order = np.argsort(flips_t, kind="stable")
             ft, fs_ = np.asarray(flips_t)[order], np.asarray(flips_s)[order]

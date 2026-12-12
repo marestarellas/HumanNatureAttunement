@@ -25,9 +25,9 @@ modulation in any scene::
 ==================== ================================================ =====================
 shared target        meaning                                          scenes
 ==================== ================================================ =====================
-``light.intensity``  amount of light from the main source             sea, fire, trees
-``motion.turbulence`` irregular, small-scale movement                 fire, trees
-``wind.strength``    wind acting on the scene                         fire, trees
+``light.intensity``  amount of light from the main source             sea, fire, trees, water, sky, grass, rain
+``motion.turbulence`` irregular, small-scale movement                 fire, trees, water, sky, grass, rain
+``wind.strength``    wind acting on the scene                         fire, trees, water, sky, grass, rain
 ``image.<op>``       gain, warmth, contrast, saturation of the frame  all (absolute values)
 ==================== ================================================ =====================
 
@@ -226,7 +226,9 @@ def _fire(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
 
 
 @register_scene("trees", targets=("wind.", "trees.", "leaves.", "sun.", "sky.", "image."),
-                description="Procedural trees in wind (presets single_tree, grove, canopy_closeup)",
+                description="Procedural trees in wind (presets single_tree, grove, canopy_closeup, leaf_closeup, "
+                            "golden_canopy, birch_grove, weeping_willow, autumn_maple, conifer_stand, "
+                            "forest_interior, winter_oak)",
                 shared={"light.intensity": "sun.intensity", "motion.turbulence": "wind.turbulence",
                         "wind.strength": "wind.speed_ms"},
                 defaults=_trees_defaults)
@@ -257,3 +259,63 @@ def _water(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
     r = water.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
                          score=score, regions=regions, seed=seed, codec=codec, **kw)
     return SceneResult("water", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))
+
+
+def _sky_defaults(preset="cumulus", clouds=None, sun=None, **kw):
+    from . import sky as _s
+    pc, ps, _, _ = _s.get(preset)
+    c, s = clouds or pc, sun or ps
+    return {"sun.intensity": s.intensity, "clouds.evolution": c.evolution, "clouds.wind_ms": c.wind_ms}
+
+
+@register_scene("sky", targets=("clouds.", "sun.", "air.", "image."),
+                description="Clouds that drift and change, and the sun behind them (presets cumulus, "
+                            "overcast_breaking, sunset, cirrus, overhead_closeup)",
+                shared={"light.intensity": "sun.intensity", "motion.turbulence": "clouds.evolution",
+                        "wind.strength": "clouds.wind_ms"},
+                defaults=_sky_defaults)
+def _sky(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
+    from . import sky
+    r = sky.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
+                       score=score, regions=regions, seed=seed, codec=codec, **kw)
+    return SceneResult("sky", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))
+
+
+def _grass_defaults(preset="meadow", wind=None, sun=None, **kw):
+    from . import grass as _g
+    pw, _, ps, _ = _g.get(preset)
+    w, s = wind or pw, sun or ps
+    return {"sun.intensity": s.intensity, "wind.gustiness": w.gustiness, "wind.speed_ms": w.speed_ms}
+
+
+@register_scene("grass", targets=("wind.", "grass.", "sun.", "image."),
+                description="Grass in wind with gust waves (presets meadow, wheat_field, flower_meadow, "
+                            "blades_closeup, wheat_ears_closeup)",
+                shared={"light.intensity": "sun.intensity", "motion.turbulence": "wind.gustiness",
+                        "wind.strength": "wind.speed_ms"},
+                defaults=_grass_defaults)
+def _grass(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
+    from . import grass
+    r = grass.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
+                         score=score, regions=regions, seed=seed, codec=codec, **kw)
+    return SceneResult("grass", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))
+
+
+def _rain_defaults(preset="pond", rain=None, sky=None, **kw):
+    from . import rain as _r
+    pr, _, ps, _ = _r.get(preset)
+    rn, sk = rain or pr, sky or ps
+    return {"sky.intensity": sk.intensity, "rain.rate": rn.rate, "rain.slant_deg": rn.slant_deg}
+
+
+@register_scene("rain", targets=("rain.", "pond.", "sky.", "image."),
+                description="Rain as rings on water, falling streaks or drops on a pane (presets pond, "
+                            "puddle, downpour, dark_streaks, window_pane)",
+                shared={"light.intensity": "sky.intensity", "motion.turbulence": "rain.rate",
+                        "wind.strength": "rain.slant_deg"},
+                defaults=_rain_defaults)
+def _rain(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
+    from . import rain
+    r = rain.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
+                        score=score, regions=regions, seed=seed, codec=codec, **kw)
+    return SceneResult("rain", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))

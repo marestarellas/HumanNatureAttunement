@@ -4,6 +4,38 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.11.0 (2026-12)
+
+v0.11.0 adds the spectral-exponent tracking experiment, three scenes and
+eight tree presets.
+
+Added:
+- The spectral-exponent tracking task of Waschke et al. (2021) for the
+  Core-8, with rendered scenes that carry the same 1/f series
+  (`docs/onef_experiment.md`). `HNA.experiment.onef` holds the design and
+  what each trial presents, `onef_stimuli` the clips, `onef_runner` the
+  PsychoPy session with an adaptive target, `onef_analysis` the single-trial
+  EEG exponents with tracking, attention and group models, and `onef_sim` a
+  simulated recording with a known link to the stimulus. Scripts:
+  `make_onef.py`, `onef_session.py`, `onef_report.py`, `simulate_onef.py`.
+- `simulate_unicorn.py --onef-bank` answers the trials of the task in a live
+  rehearsal.
+- Scene `sky`: a cloud layer that drifts and renews, with the sun behind it
+  (presets `cumulus`, `overcast_breaking`, `sunset`, `cirrus`,
+  `overhead_closeup`).
+- Scene `grass`: gust waves over a field and single blades as damped
+  oscillators (presets `meadow`, `wheat_field`, `flower_meadow`,
+  `blades_closeup`, `wheat_ears_closeup`).
+- Scene `rain`: rings on a simulated water surface, falling streaks and drops
+  on glass (presets `pond`, `puddle`, `downpour`, `dark_streaks`,
+  `window_pane`).
+- Tree presets `leaf_closeup`, `golden_canopy`, `birch_grove`,
+  `weeping_willow`, `autumn_maple`, `conifer_stand`, `forest_interior` and
+  `winter_oak`, with `TreeShape` fields for habit, crown shape, leaf shape and
+  hang, willow strands and conifer whorls, `species()`, leaf palettes, bark
+  colours, falling leaves, mist, snowfall and sun warmth. The three earlier
+  presets render the same frames as before.
+
 ## v0.10.0 (2026-12)
 
 v0.10.0 widens the fire scene.

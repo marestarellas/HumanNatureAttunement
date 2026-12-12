@@ -37,7 +37,8 @@ current source density. The battery uses 16 trials of 12 s, the same four
 exponents with different exponents for light and sound in every trial, the
 light scaled between 0.5 and 1, noise above 200 Hz as carrier, and a fixed
 400 ms flutter at 7 Hz in half of the trials. At 60 Hz the light spectrum ends
-at 30 Hz. The exponent is fitted over 3–45 Hz.
+at 30 Hz. The exponent is fitted over 3–45 Hz. The full task, with the adaptive
+target and rendered scenes, is in `docs/onef_experiment.md`.
 
 **Scenes.** Light is the gain of the whole image, 1 ± 0.2. Motion is playback
 speed, 1 ± 0.8, so the frame-to-frame change of the scene rises and falls at
