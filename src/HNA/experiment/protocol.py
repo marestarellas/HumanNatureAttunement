@@ -32,6 +32,8 @@ TAGS_OF: Dict[str, Callable[[dict], List[float]]] = {
     "radial_motion": lambda P: [P["freq_hz"]],
     "oddball": lambda P: [P["base_hz"], P["base_hz"] / P["every"]],
     "movie_tag": lambda P: [P["freq_hz"]],
+    "drift": lambda P: [P["freq_hz"]],
+    "clip": lambda P: [P["overlay"]["freq_hz"]] if P.get("overlay") else [],
 }
 
 

@@ -4,6 +4,35 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.12.0 (2026-12)
+
+v0.12.0 adds the frequency ladder.
+
+Added:
+- The frequency ladder (`docs/frequency_ladder.md`): the same frequencies in
+  controlled and natural stimuli, for light and for motion. A fast tier of
+  steady-state tags from 3 to 30 Hz (40 Hz on a 120 Hz display) and a slow
+  tier from 0.1 to 1 Hz driven through the scene physics, with an optional
+  paced-breathing version. `HNA.experiment.ladder` (design and clips),
+  `ladder_analysis` (tag SNR, slow envelope modulation), `ladder_sim`
+  (simulated recording of any runner protocol). Scripts `make_ladder.py`
+  and `ladder_report.py`.
+- Runner kinds `clip` (a video file read frame by frame, with the light or
+  contrast overlay of `frames`) and `drift` (a 1/f texture whose drift
+  speed carries the tag). Protocol fields `intro`, `break_every`,
+  `break_text`, and `prompt: false` for blocks that start without a key.
+  `--pace` times frames by the clock for rehearsals on a display without a
+  fixed refresh rate.
+- `HNA.experiment.gl_frames`: frames written straight into a PsychoPy
+  texture.
+
+Fixed:
+- The `frames` kind of the runner (battery blocks `hft`, `scenes`,
+  `onef_scenes`) set each frame through `ImageStim.image`. In a readback
+  test that path showed a frame at a mean pixel value of 20 for a source of
+  49, and took about 10 ms per frame. Frames now go straight into the
+  texture and read back within 1 pixel value of the source.
+
 ## v0.11.0 (2026-12)
 
 v0.11.0 adds the spectral-exponent tracking experiment, three scenes and

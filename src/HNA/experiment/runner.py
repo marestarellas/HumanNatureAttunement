@@ -17,13 +17,22 @@ Stimulus of a block (``paradigm.kind``)
                    adds a sine modulation of contrast (grey layer) or luminance
                    (black layer) drawn live.
     ``series``     a disk whose luminance follows one value per frame from a ``.npy`` file
+    ``clip``       a video file (``file``, or one per repeat in ``files``) from frame
+                   ``start`` (or ``starts``), one frame every ``hold`` refreshes, with
+                   the same ``overlay`` as ``frames``
+    ``drift``      a grey 1/f texture that drifts sideways with speed
+                   ``speed (1 + depth sin(2 pi freq_hz t + phase_rad))``, so the
+                   amount of motion carries the tag and the luminance stays level
     ``movie_tag``  a looping movie under a luminance tag (the movie runs on its own clock)
     none           fixation only (rest, or sound alone)
 A block can add ``audio`` (a wav file that starts on the first flip, or one
 file per repeat), ``targets`` (brief dimmings per repeat, each
 ``[frame, x, y, radius, n_frames]`` in fractions of the window height from
 the centre) and ``ask`` (a question answered with one digit key after each
-trial).
+trial). A block with ``prompt: false`` starts without a key press.
+
+The protocol may hold ``intro`` (text shown once before the first trial) and
+``break_every`` with ``break_text`` (a pause after every so many trials).
 
 Two LSL outlets carry the timing.
 
@@ -58,6 +67,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from .gl_frames import ClipReader, FrameImage, as_rgb_u8
+from .ladder import drift_position
 from .paradigm_draw import build, rgb
 from .protocol import TAGS_OF
 
@@ -103,7 +114,7 @@ def build_frames(win, P, refresh, root):
     hold = int(P.get("hold", 1))
     h, w = frames.shape[1:3]
     s = min(win.size[0] / w, win.size[1] / h) * P.get("scale", 1.0)
-    stim = visual.ImageStim(win, image=np.zeros((h, w, 3)), size=(w * s, h * s), units="pix", interpolate=True)
+    stim = FrameImage(win, np.asarray(frames[0]), (w * s, h * s))
     overlay = make_overlay(win, P.get("overlay"), refresh)
     fix = visual.ShapeStim(win, vertices="cross", size=12, fillColor="red", lineColor=None, units="pix")
     state = {"i": -1, "rep": 0}
@@ -114,16 +125,79 @@ def build_frames(win, P, refresh, root):
         j = (k // hold) % n if P.get("loop", True) else min(k // hold, n - 1)
         i = int(idx[j]) if idx is not None else j
         if i != state["i"]:
-            fr = np.asarray(frames[i], np.float32)
-            if fr.ndim == 2:
-                fr = np.repeat(fr[..., None], 3, axis=2)
-            stim.image = fr[::-1] / 127.5 - 1.0
+            stim.put(as_rgb_u8(frames[i]))
             state["i"] = i
         stim.draw()
         overlay(k)
         if P.get("fixation", True):
             fix.draw()
     draw.set_rep = lambda r: state.update(rep=r, i=-1)
+    return draw
+
+
+def build_clip(win, P, refresh, root):
+    """A video file from a start frame, one frame every ``hold`` refreshes."""
+    from psychopy import visual
+    files = P.get("files") or [P["file"]]
+    starts = P.get("starts") or [P.get("start", 0)]
+    readers = {}
+    for f in dict.fromkeys(files):
+        readers[f] = ClipReader(resolve(root, f))
+    first = readers[files[0]].first()
+    h, w = first.shape[:2]
+    s = min(win.size[0] / w, win.size[1] / h) * P.get("scale", 1.0)
+    stim = FrameImage(win, first, (w * s, h * s))
+    hold = int(P.get("hold", 1))
+    overlay = make_overlay(win, P.get("overlay"), refresh)
+    fix = visual.ShapeStim(win, vertices="cross", size=12, fillColor="red", lineColor=None, units="pix")
+    state = {"rd": readers[files[0]], "j": -1}
+
+    def set_rep(r):
+        rd = readers[files[r % len(files)]]
+        rd.seek(starts[r % len(starts)])
+        state.update(rd=rd, j=-1)
+
+    def draw(k):
+        j = k // hold
+        if j != state["j"]:
+            stim.put(state["rd"].next())
+            state["j"] = j
+        stim.draw()
+        overlay(k)
+        if P.get("fixation", True):
+            fix.draw()
+    draw.set_rep = set_rep
+    set_rep(0)
+    return draw
+
+
+def build_drift(win, P, refresh, root):
+    """A grey 1/f texture drifting sideways, its speed modulated at ``freq_hz``.
+
+    ``speed`` is in texture widths per second, and the texture is as wide as
+    the window. The texture tiles without seams, so it can drift any distance.
+    """
+    from psychopy import visual
+    n = int(P.get("tex_px", 1024))
+    rng = np.random.default_rng(P.get("seed", 0))
+    fy, fx = np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None, :]
+    f = np.hypot(fx, fy)
+    f[0, 0] = 1.0
+    spec = (rng.standard_normal((n, n)) + 1j * rng.standard_normal((n, n))) * f ** (-P.get("beta", 2.0) / 2)
+    spec[0, 0] = 0
+    img = np.real(np.fft.ifft2(spec))
+    img = np.clip(img / img.std() * P.get("contrast", 0.36), -1, 1)
+    W = max(win.size)
+    stim = visual.GratingStim(win, tex=img, size=(win.size[0], win.size[1]), sf=1.0 / W, units="pix",
+                              interpolate=True, mask=None)
+    fix = visual.ShapeStim(win, vertices="cross", size=12, fillColor="red", lineColor=None, units="pix")
+
+    def draw(k):
+        x = drift_position(k / refresh, P["speed"], P["freq_hz"], P.get("depth", 0.8), P.get("phase_rad", 0.0))
+        stim.phase = (float(x) % 1.0, 0.0)
+        stim.draw()
+        if P.get("fixation", True):
+            fix.draw()
     return draw
 
 
@@ -183,6 +257,9 @@ def main(argv=None) -> None:
     ap.add_argument("--max-s", type=float, default=None, help="cut every trial to this many seconds (rehearsal)")
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--volume", type=float, default=1.0)
+    ap.add_argument("--pace", action="store_true",
+                    help="time the frames by the clock at the protocol rate (rehearsal on a display without "
+                         "a fixed refresh rate)")
     ap.add_argument("--out", type=Path, default=None, help="folder for the run log (default: next to protocol)")
     args = ap.parse_args(argv)
 
@@ -218,11 +295,14 @@ def main(argv=None) -> None:
     spread = float(iv.std() / np.median(iv))
     print(f"display refresh {measured:.3f} Hz (flip interval SD {100 * spread:.1f}% of a frame), "
           f"protocol {R:.3f} Hz")
-    if spread > 0.10:
+    if args.pace:
+        win.waitBlanking = False
+        print(f"frames timed by the clock at {R:g} per second. For rehearsal only.")
+    elif spread > 0.10:
         print("warning: the flip intervals vary. The window is not locked to the display refresh "
               "(windowed mode, variable refresh rate or hybrid graphics). Use --fullscreen on a "
               "display with a fixed refresh rate.")
-    if not (abs(measured - R) / R < 0.01):
+    if not args.pace and not (abs(measured - R) / R < 0.01):
         msg = f"display runs at {measured:.2f} Hz and the protocol was made for {R:.2f} Hz"
         if not args.use_display_refresh:
             win.close()
@@ -251,6 +331,10 @@ def main(argv=None) -> None:
             draws[bi] = build_series(win, P, R, root)
         elif P["kind"] == "movie_tag":
             draws[bi] = build_movie_tag(win, P, R, root)
+        elif P["kind"] == "clip":
+            draws[bi] = build_clip(win, P, R, root)
+        elif P["kind"] == "drift":
+            draws[bi] = build_drift(win, P, R, root)
         else:
             P = dict(P, refresh_hz=R)
             ns = SimpleNamespace(refresh=R, outlet=None, image=b.get("image"), base=b.get("base"),
@@ -318,6 +402,18 @@ def main(argv=None) -> None:
     def on_flip():
         stamp["t"] = local_clock()
 
+    pace = {"next": 0.0}
+
+    def paced():
+        """With --pace, hold the coming flip until one frame period after the last."""
+        if args.pace:
+            now = local_clock()
+            if pace["next"] < now - 0.1:
+                pace["next"] = now
+            while local_clock() < pace["next"]:
+                pass
+            pace["next"] += 1.0 / R
+
     log = []
     send("session_start", protocol=proto.get("name", args.protocol.stem), refresh_hz=R,
          measured_refresh_hz=measured, photodiode=bool(args.photodiode), n_trials=len(trials),
@@ -325,10 +421,20 @@ def main(argv=None) -> None:
     aborted = False
     last_block = None
     H = win.size[1]
+    if proto.get("intro") and wait_key(proto["intro"] + NL + NL + "Press space to start.") is None:
+        trials, aborted = [], True
+    every = int(proto.get("break_every") or 0)
     for ti, (bi, rep) in enumerate(trials):
         b = proto["blocks"][bi]
         P = b.get("paradigm") or dict(kind="rest")
-        if bi != last_block and (b.get("text") or not args.auto):
+        if every and ti and ti % every == 0:
+            msg = proto.get("break_text", "Take a short break.").format(done=ti, total=len(trials))
+            if wait_key(msg + NL + NL + "Press space to continue.") is None:
+                aborted = True
+                break
+            last_block = None
+        prompt = b.get("prompt", True)
+        if bi != last_block and (b.get("text") or (prompt and not args.auto)) and (prompt or b.get("text")):
             if wait_key((b.get("text") or b["label"]) + NL + NL + "Press space to start.") is None:
                 aborted = True
                 break
@@ -336,6 +442,7 @@ def main(argv=None) -> None:
         for _ in range(int(round(proto.get("iti_s", 2.0) * R))):       # blank, fixation, patch black
             fix.draw()
             draw_patch(False)
+            paced()
             win.flip()
         dur = min(b["duration_s"], args.max_s) if args.max_s else b["duration_s"]
         n = int(round(dur * R))
@@ -372,6 +479,7 @@ def main(argv=None) -> None:
             draw_patch(bool(seq[k]))
             if k == 0 and snd is not None:
                 snd.play(when=win.getFutureFlipTime(clock="ptb"))
+            paced()
             win.callOnFlip(on_flip)
             win.flip()
             t = stamp["t"]

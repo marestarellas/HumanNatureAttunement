@@ -34,6 +34,7 @@ and all of them exchange the same object, the `Signal`.
 | `HNA.coupling` | Two signals to a coupling value | `couple`, `couple_all`, `list_methods`, `register` |
 | `HNA.generation` | Stimuli with set properties | `Score`, drivers, `scenes.render_scene`, `tagging`, `battery` |
 | `HNA.experiment` | Protocol to results table | `Protocol`, `runner`, `load_session`, `tag_table`, `trial_table` |
+| `HNA.experiment.ladder*` | Frequency ladder, controlled and natural tags from 0.1 to 30 Hz (`docs/frequency_ladder.md`) | `ladder.design`, `ladder.build_stimuli`, `ladder_analysis.fast_table`, `ladder_analysis.slow_table` |
 | `HNA.experiment.onef*` | Spectral-exponent tracking task (`docs/onef_experiment.md`) | `onef.design`, `onef_runner`, `onef_analysis.tracking`, `onef_sim.simulate_recording` |
 | `HNA.acquisition` | Clocks of a recording | `sync.rebuild_eeg`, `sync.photodiode_lag` |
 | `HNA.stats`, `HNA.surrogates`, `HNA.viz` | Inference and figures | unchanged |
