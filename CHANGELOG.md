@@ -4,6 +4,41 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.10.0 (2026-12)
+
+v0.10.0 widens the fire scene.
+
+Added:
+- `Flame.model`: `"tongues"` (default, the drawn flame of earlier versions) or
+  `"advected"`, where the fuel bed feeds heat into a field carried upward by a
+  buoyant, turbulent flow while it burns out. The flames curl, tear and shed
+  pockets. The field keeps its state between frames, so frames are rendered
+  in order. Both models take the same fields and scores.
+- `Flame.palette`: the colour of the flame by fuel, `wood` (default), `gas`
+  (blue), `spirit` (pale blue-violet), `copper` (green) or `ember` (red).
+- `Flame.detail`: dark streaks that rise inside the flame body, from 0
+  (smooth, default) to 1. A close view of the flames needs it.
+- `FireScene(kind="bare")`: a dark floor and an optional burner disc, for a
+  flame shown on its own.
+- Natural presets on the advected model: `woodfire` (campfire), `hearth`
+  (fireplace), `log_closeup`, `flame_curtain` (the frame filled with flames),
+  `bonfire` and `glowing_embers`.
+- Presets `blue_burner` and `spirit_bowl` on drawn tongues.
+- A flame whose base lies below the frame is rendered from its off-screen
+  base (advected model).
+
+Changed:
+- `spectral_peaks` tests peaks against a floor that follows the spectrum
+  where it lies above the fitted 1/f line (`floor_kind="local"`, the
+  default). `floor_kind="fit"` gives the earlier test. `aperiodic` also
+  returns `misfit_db`, the spread of the spectrum around the line.
+
+Fixed:
+- The fire textures came round again every few seconds (7.3 s for the
+  campfire), which put a line at 0.137 Hz and its harmonics into every fire
+  clip. The textures now scroll without repeating. Existing presets keep
+  their settings, and their frames differ from v0.9.0.
+
 ## v0.9.0 (2026-12)
 
 v0.9.0 adds rhythm retrieval as swappable parts, and four water presets.

@@ -213,7 +213,8 @@ def _sea(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
 
 
 @register_scene("fire", targets=("fire.", "scene.", "image."),
-                description="Procedural fire (presets campfire, fireplace, candle)",
+                description="Procedural fire (presets woodfire, hearth, log_closeup, flame_curtain, bonfire, "
+                            "glowing_embers, campfire, fireplace, candle, blue_burner, spirit_bowl)",
                 shared={"light.intensity": "fire.brightness", "motion.turbulence": "fire.turbulence",
                         "wind.strength": "fire.sway"},
                 defaults=_fire_defaults)

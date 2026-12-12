@@ -5,10 +5,14 @@ The scene is ray-traced once per clip (floor, walls, logs, stones, candle)
 into static maps: albedo, the direct-light factor from the fire, ambient
 light, and a mask of surfaces in front of the flame. Each frame then
 
-1. builds the flame temperature field in a box around the fire. Each
-   tongue is a tapered profile whose width carries the puffing wave (a
-   bulge that travels upward at the puffing frequency), bent by the lean,
-   displaced by a domain-warp field and eroded by upward-scrolling noise,
+1. builds the flame temperature field in a box around the fire. With
+   ``Flame.model="tongues"`` each tongue is a tapered profile whose width
+   carries the puffing wave (a bulge that travels upward at the puffing
+   frequency), bent by the lean, displaced by a domain-warp field and eroded
+   by upward-scrolling noise. With ``model="advected"`` the fuel bed feeds
+   heat into a field that a buoyant, turbulent flow carries upward while it
+   burns out, so the flames curl, tear and shed pockets. That field keeps
+   its state from frame to frame, so frames are asked in order,
 2. maps temperature to emitted light through a blackbody-like palette,
 3. lights the scene with the flame's total emitted power, so the flicker
    reaches the floor, walls and logs as it does in a filmed fireplace,
@@ -42,9 +46,33 @@ _PALETTE = np.array([
 ], dtype=np.float32)
 
 
-def _palette_lut(n: int = 1024) -> np.ndarray:
+# Other fuels. ``gas`` is a premixed blue flame, ``spirit`` an alcohol flame
+# (blue body, warm tips), ``copper`` the green of copper salts, ``ember`` a
+# cool red flame that stays below yellow.
+PALETTES = {
+    "wood": _PALETTE,
+    "gas": np.array([
+        [0.00, 0.000, 0.000, 0.000], [0.15, 0.000, 0.010, 0.080], [0.35, 0.020, 0.100, 0.600],
+        [0.60, 0.100, 0.500, 2.000], [0.80, 0.500, 1.600, 3.600], [1.00, 2.200, 3.600, 5.000]], np.float32),
+    "spirit": np.array([
+        [0.00, 0.000, 0.000, 0.000], [0.15, 0.010, 0.010, 0.100], [0.35, 0.050, 0.080, 0.550],
+        [0.55, 0.250, 0.300, 1.200], [0.75, 1.400, 0.900, 1.000], [0.90, 3.200, 2.000, 0.900],
+        [1.00, 4.600, 3.600, 1.800]], np.float32),
+    "copper": np.array([
+        [0.00, 0.000, 0.000, 0.000], [0.15, 0.000, 0.030, 0.010], [0.35, 0.020, 0.350, 0.100],
+        [0.60, 0.150, 1.500, 0.500], [0.80, 0.900, 3.000, 1.200], [1.00, 3.000, 4.600, 2.600]], np.float32),
+    "ember": np.array([
+        [0.00, 0.000, 0.000, 0.000], [0.10, 0.030, 0.002, 0.000], [0.30, 0.250, 0.020, 0.000],
+        [0.50, 0.800, 0.090, 0.005], [0.75, 1.800, 0.350, 0.030], [1.00, 3.000, 1.000, 0.120]], np.float32),
+}
+
+
+def _palette_lut(name: str = "wood", n: int = 1024) -> np.ndarray:
+    if name not in PALETTES:
+        raise ValueError(f"unknown flame palette {name!r}; choose from {sorted(PALETTES)}")
+    p = PALETTES[name]
     x = np.linspace(0.0, 1.0, n, dtype=np.float32)
-    return np.stack([np.interp(x, _PALETTE[:, 0], _PALETTE[:, c]) for c in (1, 2, 3)],
+    return np.stack([np.interp(x, p[:, 0], p[:, c]) for c in (1, 2, 3)],
                     axis=-1).astype(np.float32)
 
 
@@ -78,6 +106,26 @@ def _sample(tex: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
     fy = np.concatenate([flat_y, np.zeros(pad, np.float32)]).reshape(-1, cols)
     out = cv2.remap(tex, fx, fy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
     return out.ravel()[:m].reshape(shape)
+
+
+def _scroll(tex: np.ndarray, u, v, off: float) -> np.ndarray:
+    """Sample a periodic texture scrolled by ``off`` texels along ``v`` without
+    ever repeating. Two copies half a period apart are cross-faded, and each
+    takes a new sideways offset while its weight is zero, so the pattern that
+    comes round after one period is a different part of the texture."""
+    n = tex.shape[0]
+    ph = float(off) / n
+    out, norm = 0.0, 0.0
+    for j in (0, 1):
+        p = ph + 0.5 * j
+        cyc = np.floor(p)
+        w = 1.0 - abs(2.0 * (p - cyc) - 1.0)
+        if w <= 1e-6:
+            continue
+        shift = ((cyc * 0.6180339887 + j * 0.37) % 1.0) * n
+        out = out + w * _sample(tex, u + np.float32(shift), v - np.float32((p - 0.5 * j - cyc) * n + 0.5 * j * n))
+        norm += w * w
+    return out / np.sqrt(norm)
 
 
 # Flicker (Flame.flicker = 1): spectral exponent and relative SD of the tongue-height
@@ -469,6 +517,13 @@ class SceneMaps:
             # a holder plate
             m_plate = mat(albedo=(0.45, 0.40, 0.32), tex_scale=50.0, variation=0.1)
             _cylinder(O, D, hits, (0, 0, 0), (0, 0.006, 0), r * 2.1, m_plate)
+        elif kind == "bare":
+            # a dark floor and a burner disc, for a flame shown on its own
+            m_floor = mat(albedo=(0.10, 0.10, 0.11), tex_scale=10.0, variation=0.3)
+            _plane(O, D, hits, (0, 0, 0), (0, 1, 0), m_floor, ((1, 0, 0), (0, 0, 1)))
+            if scene.ring_radius_m > 0 and scene.fuel_height_m > 0:
+                m_disc = mat(albedo=(0.22, 0.22, 0.24), tex_scale=40.0, variation=0.2)
+                _cylinder(O, D, hits, (0, 0, 0), (0, scene.fuel_height_m * 0.92, 0), scene.ring_radius_m, m_disc)
         else:
             raise ValueError(f"unknown scene kind {kind!r}")
         return mats
@@ -570,16 +625,23 @@ class FireRenderer:
         self.texW = _noise_tex(rng, 256, 2, 16, 1.2)
         self.texW2 = _noise_tex(rng, 256, 2, 16, 1.2)
         self.texE = _noise_tex(rng, 256, 3, 40, 1.0)
-        self.lut = _palette_lut()
+        self.lut = _palette_lut(getattr(flame, "palette", "wood"))
         # Flame box in pixels.
         Hmax = float(np.max(S["height_m"] * np.clip(S["intensity"], 0, None) ** 0.4)) * 1.6 + 1e-3
+        if getattr(flame, "model", "tongues") == "advected":
+            Hmax *= 1.35                            # detached pockets rise above the flame tips
         Lmax = float(np.max(np.abs(self.lean))) * Hmax
         half = spread / 2 + float(np.max(self.tr)) * 1.6 + Lmax + 0.1 * Hmax
+        if getattr(flame, "model", "tongues") == "advected":
+            half += 0.3 * Hmax                      # room for the flow to carry flames sideways
         x0 = int(max(0, np.floor(m.cx - half / m.mpp)))
         x1 = int(min(self.W, np.ceil(m.cx + half / m.mpp)))
         v_fuel = m.v_base - self.scene.fuel_height_m / m.mpp
         y0 = int(max(0, np.floor(v_fuel - Hmax / m.mpp)))
-        y1 = int(min(self.H, np.ceil(v_fuel + 0.15 * Hmax / m.mpp + 2)))
+        y1 = int(np.ceil(v_fuel + 0.15 * Hmax / m.mpp + 2))
+        if getattr(flame, "model", "tongues") != "advected":
+            y1 = min(self.H, y1)                    # the advected flame keeps its base, also below the frame
+        y1 = max(y1, y0 + 2)
         self.box = (x0, x1, y0, y1)
         u = np.arange(x0, x1) + 0.5
         v = np.arange(y0, y1) + 0.5
@@ -609,8 +671,21 @@ class FireRenderer:
         self.fl = np.zeros((self.H, self.W, 3), np.float32)
         self.vis = (1 - m.front)[..., None].astype(np.float32)
         # Power reference at nominal intensity, for scene lighting.
-        ks = np.linspace(0, self.n - 1, min(24, self.n)).astype(int)
-        self.P_ref = float(np.mean([self._flame(k, nominal=True)[1] for k in ks])) + 1e-9
+        self.model = getattr(flame, "model", "tongues")
+        if self.model == "advected":
+            self._adv_init(rng, dur)
+            self._adv_reset(0, nominal=True, warm=30)
+            ps = []
+            for _ in range(16):
+                self._adv_step(0, nominal=True)
+                ps.append(self._flame_advected(0, nominal=True, advance=False)[1])
+            self.P_ref = float(np.mean(ps)) + 1e-9
+            self._adv_T = None
+        elif self.model == "tongues":
+            ks = np.linspace(0, self.n - 1, min(24, self.n)).astype(int)
+            self.P_ref = float(np.mean([self._flame(k, nominal=True)[1] for k in ks])) + 1e-9
+        else:
+            raise ValueError(f"unknown flame model {self.model!r}; choose 'tongues' or 'advected'")
         self._E_prev = None
 
     # -- sparks -------------------------------------------------------------
@@ -663,6 +738,8 @@ class FireRenderer:
 
     # -- flame --------------------------------------------------------------
     def _flame(self, k: int, nominal: bool = False):
+        if getattr(self, "model", "tongues") == "advected":
+            return self._flame_advected(k, nominal)
         S = self.S
         I = 1.0 if nominal else max(float(S["intensity"][k]), 0.0)
         Ht = float(S["height_m"][k]) * I ** 0.4 + 1e-6
@@ -674,10 +751,10 @@ class FireRenderer:
         ysg = np.clip(Yb / Ht, 0, None)
         xl = Xb - lean * Ht * ysg ** 2
         sc = 1.0 / w0
-        nA = _sample(self.texA, xl * sc * 40.0, (Yb - self.offA[k]) * sc * 20.0)
-        nB = _sample(self.texB, xl * sc * 60.0 + 37.0, (Yb - self.offB[k]) * sc * 30.0)
-        wx = _sample(self.texW, xl * sc * 14.0, (Yb - self.offW[k]) * sc * 8.0)
-        wy = _sample(self.texW2, xl * sc * 14.0 + 91.0, (Yb - self.offW[k]) * sc * 8.0)
+        nA = _scroll(self.texA, xl * sc * 40.0, Yb * sc * 20.0, self.offA[k] * sc * 20.0)
+        nB = _scroll(self.texB, xl * sc * 60.0 + 37.0, Yb * sc * 30.0, self.offB[k] * sc * 30.0)
+        wx = _scroll(self.texW, xl * sc * 14.0, Yb * sc * 8.0, self.offW[k] * sc * 8.0)
+        wy = _scroll(self.texW2, xl * sc * 14.0 + 91.0, Yb * sc * 8.0, self.offW[k] * sc * 8.0)
         ero = 0.5 + 0.5 * np.tanh(0.9 * (0.75 * nA + 0.30 * nB))
         Sum = np.zeros_like(Yb)
         blue = np.zeros_like(Yb) if self.flame.blue_base > 0 else None
@@ -711,6 +788,11 @@ class FireRenderer:
             Sum[:, c0:c1] += np.clip(Ti, 0, None)
         Yb = Yfull
         import cv2
+        det = float(getattr(self.flame, "detail", 0.0))
+        if det:
+            # streaks inside the flame body, rising with the gas
+            st = _scroll(self.texB, xlf * sc * 26.0 + 11.0, Yb * sc * 7.0, self.offB[k] * sc * 7.0)
+            Sum = Sum * np.clip(1.0 - det * (0.5 + 0.5 * np.tanh(1.3 * st + 0.5 * nA)), 0.05, 1.0)
         Sum = cv2.GaussianBlur(Sum.astype(np.float32), (0, 0), 0.7)
         T = 1 - np.exp(-1.7 * Sum)
         ct = float(S["color_temp"][k])
@@ -719,6 +801,134 @@ class FireRenderer:
                                 max(1 + _FL_LA * fk * self.fl_l[k], 0.2))
         if blue is not None:
             emis = emis + (np.clip(blue, 0, 1) * self.flame.blue_base * I ** 0.6)[..., None] * \
+                np.array([0.10, 0.22, 1.0], dtype=np.float32)
+        P = float((emis @ _LUMA).sum())
+        return emis.astype(np.float32), P
+
+
+    # -- advected flame -------------------------------------------------------
+    def _adv_init(self, rng, dur):
+        """Grid, noise and source series of the advected flame model."""
+        import cv2
+        x0, x1, y0, y1 = self.box
+        bh, bw = y1 - y0, x1 - x0
+        s = min(1.0, 420.0 / max(bh, 1))
+        self.gh, self.gw = max(int(round(bh * s)), 8), max(int(round(bw * s)), 8)
+        self.g_dx = self.maps.mpp * bh / self.gh                       # metres per cell
+        self.gX = cv2.resize(self.Xb, (self.gw, self.gh), interpolation=cv2.INTER_LINEAR)
+        self.gY = cv2.resize(self.Yb, (self.gw, self.gh), interpolation=cv2.INTER_LINEAR)
+        jj, ii = np.meshgrid(np.arange(self.gw, dtype=np.float32), np.arange(self.gh, dtype=np.float32))
+        self.g_j, self.g_i = jj, ii
+        self.psiA = _noise_tex(rng, 256, 2, 12, 1.4)
+        self.psiB = _noise_tex(rng, 256, 6, 48, 1.1)
+        self.coolT = _noise_tex(rng, 256, 3, 40, 1.0)
+        nt = len(self.tx)
+        t = self.t
+        self.src_a = np.zeros((nt, self.n))
+        self.src_x = np.zeros((nt, self.n))
+        for i in range(nt):
+            an = _smooth_noise(int(rng.integers(1 << 30)), dur, f_hi=1.6, beta=1.5)
+            xn = _smooth_noise(int(rng.integers(1 << 30)), dur, f_hi=0.7, beta=2.0)
+            self.src_a[i] = np.clip(0.95 + 0.30 * an(t), 0.35, 1.5)
+            self.src_x[i] = 0.5 * self.tr[i] * np.clip(xn(t), -2.5, 2.5)
+        self._adv_T = None
+        self._adv_k = None
+        self._adv_time = 0.0
+
+    def _adv_step(self, k: int, nominal: bool = False):
+        """Advance the heat field by one frame with the settings of frame ``k``."""
+        import cv2
+        S, fl = self.S, self.flame
+        I = 1.0 if nominal else max(float(S["intensity"][k]), 0.0)
+        Ht = float(S["height_m"][k]) * I ** 0.4 + 1e-6
+        lean = 0.0 if nominal else float(self.lean[k])
+        rough = float(S["roughness"][k])
+        pd = float(S["puff_depth"][k])
+        fk = 0.0 if nominal else float(S["flicker"][k])
+        turb = float(S["turbulence"][k])
+        v0, w0, dx = self.v_rise, self.w0, self.g_dx
+        gX, gY = self.gX, self.gY
+        nsub = 2
+        dt = 1.0 / self.fps / nsub
+        T = self._adv_T
+        ysg = np.clip(gY / Ht, 0.0, 2.0)
+        half = max(float(fl.spread_m or 0.0) / 2.0, 0.0) + w0
+        L1, L2 = 1.3 * w0, 0.45 * w0
+        ph = float(self.phase[0, k])
+        puff = 1.0 + pd * np.sin(ph)
+        for _ in range(nsub):
+            tt = self._adv_time
+            # turbulent velocity as the curl of a scrolling potential (divergence-free)
+            p1 = _scroll(self.psiA, gX / L1 * 22.0, gY / L1 * 22.0, 0.55 * v0 * tt / L1 * 22.0)
+            p2 = _scroll(self.psiB, gX / L2 * 16.0 + 40.0, gY / L2 * 16.0, 0.8 * v0 * tt / L2 * 16.0)
+            # cv2.remap places samples on a 1/32 texel lattice, which a fine grid shows as
+            # steps. Smoothing over about half a texel removes them before the gradient.
+            p1 = cv2.GaussianBlur(p1, (0, 0), float(np.clip(0.6 * L1 / (22.0 * dx), 0.8, 20.0)))
+            p2 = cv2.GaussianBlur(p2, (0, 0), float(np.clip(0.6 * L2 / (16.0 * dx), 0.8, 20.0)))
+            gy1, gx1 = np.gradient(p1)
+            gy2, gx2 = np.gradient(p2)
+            n1 = float(np.sqrt(np.mean(gy1 ** 2 + gx1 ** 2))) + 1e-9
+            n2 = float(np.sqrt(np.mean(gy2 ** 2 + gx2 ** 2))) + 1e-9
+            grow = (0.40 + ysg) * turb * v0
+            tu = (0.50 * gy1 / n1 + 0.28 * gy2 / n2) * grow
+            tv = (0.50 * gx1 / n1 + 0.28 * gx2 / n2) * grow            # image rows run downward
+            Ts = cv2.GaussianBlur(T, (0, 0), 2.0)
+            up = v0 * (0.42 + 0.65 * np.clip(Ts, 0.0, 1.2)) * (1.0 + 0.35 * pd * np.sin(ph))
+            u = tu + lean * v0 * 1.3 * (0.3 + ysg) - 0.05 * v0 * puff * (gX / half) * np.exp(-2.0 * ysg)
+            mx = (self.g_j - u * (dt / dx)).astype(np.float32)
+            my = (self.g_i + (up - tv) * (dt / dx)).astype(np.float32)
+            T = cv2.remap(T, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            # burn-out, uneven so the tips tear and pockets detach
+            cn = _scroll(self.coolT, gX / w0 * 34.0, gY / w0 * 20.0, 0.8 * v0 * tt / w0 * 20.0)
+            cn = cv2.GaussianBlur(cn, (0, 0), float(np.clip(0.5 * w0 / (34.0 * dx), 0.6, 12.0)))
+            rate = (0.58 * v0 / Ht) * (0.55 + 1.6 * rough * (0.5 + 0.5 * np.tanh(1.2 * cn)))
+            rate = rate * np.clip((ysg - 0.12) / 0.25, 0.12, 1.0)       # the lower body keeps burning
+            T = np.clip(T - dt * rate, 0.0, None)
+            # fuel bed: each tongue feeds heat near the base, with wandering strength and place
+            src = np.zeros_like(T)
+            for i in range(len(self.tx)):
+                a = self.th[i] * self.src_a[i, k] * (1.0 + 0.3 * pd * np.sin(self.phase[i, k]))
+                src += a * np.exp(-((gX - self.tx[i] - self.src_x[i, k]) / (1.15 * self.tr[i])) ** 2)
+            hb = max(0.10 * Ht, 0.05 * v0)                              # deep enough for the gas to heat up
+            base = np.clip(1.0 - np.abs(gY - 0.4 * hb) / hb, 0.0, 1.0) ** 2
+            want = (1.0 - np.exp(-1.7 * src)) * (1.02 * I ** 0.3)
+            T = T + np.clip(want - T, 0.0, None) * base * 0.9
+            self._adv_time += dt
+        self._adv_T = cv2.GaussianBlur(T.astype(np.float32), (0, 0), 0.4)
+
+    def _adv_reset(self, k: int, nominal: bool = False, warm: int = 30):
+        self._adv_T = np.zeros((self.gh, self.gw), np.float32)
+        self._adv_time = float(self.t[k]) - warm / self.fps
+        for _ in range(warm):
+            self._adv_step(k, nominal)
+
+    def _flame_advected(self, k: int, nominal: bool = False, advance: bool = True):
+        import cv2
+        S = self.S
+        if advance:
+            if self._adv_T is None or self._adv_k is None or k != self._adv_k + 1:
+                self._adv_reset(k, nominal)
+            self._adv_step(k, nominal)
+            self._adv_k = None if nominal else k
+        I = 1.0 if nominal else max(float(S["intensity"][k]), 0.0)
+        Ht = float(S["height_m"][k]) * I ** 0.4 + 1e-6
+        fk = 0.0 if nominal else float(S["flicker"][k])
+        x0, x1, y0, y1 = self.box
+        T = cv2.resize(self._adv_T, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+        Yb, sc = self.Yb, 1.0 / self.w0
+        det = float(getattr(self.flame, "detail", 0.0))
+        if det:
+            tt = self._adv_time
+            st = _scroll(self.texA, self.Xb * sc * 22.0 + 11.0, Yb * sc * 9.0, 0.8 * self.v_rise * tt * sc * 9.0)
+            T = T * np.clip(1.0 - det * (0.5 + 0.5 * np.tanh(1.3 * st)), 0.05, 1.0)
+        T = np.clip(T - 0.07, 0.0, None) * np.clip((Yb / Ht + 0.02) / 0.10, 0.0, 1.0) ** 0.5
+        ct = float(S["color_temp"][k])
+        idx = (np.clip(0.85 * T * ct, 0, 0.999) * (len(self.lut) - 1)).astype(np.int32)
+        emis = self.lut[idx] * (float(S["brightness"][k]) * I ** 0.6 *
+                                max(1 + _FL_LA * fk * self.fl_l[k], 0.2))
+        if self.flame.blue_base > 0:
+            blue = np.clip(T * 1.4, 0, 1) * np.clip(1 - Yb / (0.22 * Ht), 0, 1)
+            emis = emis + (blue * self.flame.blue_base * I ** 0.6)[..., None] * \
                 np.array([0.10, 0.22, 1.0], dtype=np.float32)
         P = float((emis @ _LUMA).sum())
         return emis.astype(np.float32), P
@@ -748,7 +958,7 @@ class FireRenderer:
         x0, x1, y0, y1 = self.box
         fl = self.fl
         fl.fill(0)
-        fl[y0:y1, x0:x1] = emis
+        fl[y0:min(y1, self.H), x0:x1] = emis[:max(min(y1, self.H) - y0, 0)]
         self._sparks(k, fl)
         fl *= self.vis
         img += fl * q["flame_exposure"]

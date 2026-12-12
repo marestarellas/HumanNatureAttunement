@@ -80,7 +80,7 @@ the default settings of `retrieve`.
 
 | Duration | SD of the fitted slope | Tones of amplitude 1 and 0.7 on pink noise of SD 1 |
 | --- | --- | --- |
-| 16 s | 0.15 | 0.3 Hz found in 20 of 30 series, 0.5 Hz in 11 of 30 |
+| 16 s | 0.15 | 0.3 Hz found in 14 of 30 series, 0.5 Hz in 8 of 30 |
 | 60 s | 0.09 | both found in 30 of 30 |
 | 180 s | 0.07 | (same) |
 
@@ -89,9 +89,10 @@ The slope band starts at three cycles per clip, so a 16 s clip is fitted from
 
 ## Limitations
 
-- The peak test assumes a straight 1/f part over the band. A spectrum with a
+- The peak test starts from a straight 1/f part and raises it where the
+  spectrum lies above the line over a decade. A spectrum with a sharper
   bend raises the count of peaks near the bend.
-- Noise alone gave 0.03 to 0.06 peaks per series at `alpha=0.01`, above the
+- Noise alone gave up to 0.04 peaks per series at `alpha=0.01`, above the
   nominal rate, because the floor is itself an estimate.
 - A measure that responds unevenly to a property adds harmonics and sums of
   the driving frequencies. `retrieve` names them in `extra`.

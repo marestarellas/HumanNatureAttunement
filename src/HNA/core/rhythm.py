@@ -284,13 +284,17 @@ def aperiodic(spec, band: Tuple[float, float], method: str = "robust", exclude_h
     width = spec.resolution_hz if exclude_width_hz is None else exclude_width_hz
     for q in exclude_hz:
         sel &= np.abs(f - q) > width
-    out = dict(beta=float("nan"), offset=float("nan"), r2=float("nan"), band=(float(band[0]), float(band[1])),
-               method=method)
+    out = dict(beta=float("nan"), offset=float("nan"), r2=float("nan"), misfit_db=float("nan"),
+               band=(float(band[0]), float(band[1])), method=method)
     if sel.sum() < 6:
         return out
     beta, off, r2 = _APERIODIC[method](f[sel], P[sel], spec.dof)
     bias = (digamma(spec.dof / 2.0) - np.log(spec.dof / 2.0)) / np.log(10.0) if method != "fooof" else 0.0
-    out.update(beta=float(beta), offset=float(off - bias), r2=float(r2))
+    lf, lp = _log_bins(f[sel], P[sel])
+    res = 10.0 * (lp - (off - beta * lf))
+    # spread of the binned spectrum around the line, in dB (median absolute deviation, so peaks weigh little)
+    misfit = float(1.4826 * np.median(np.abs(res - np.median(res))))
+    out.update(beta=float(beta), offset=float(off - bias), r2=float(r2), misfit_db=misfit)
     return out
 
 
@@ -301,8 +305,13 @@ def floor(fit: dict, f) -> np.ndarray:
 
 
 def spectral_peaks(spec, fit: dict, band: Optional[Tuple[float, float]] = None, alpha: float = 0.01,
-                   max_n: int = 6) -> List[dict]:
+                   max_n: int = 6, floor_kind: str = "local", local_decades: float = 1.0) -> List[dict]:
     """Peaks of a spectrum that stand above its 1/f part.
+
+    With ``floor_kind="local"`` the floor at each frequency is the fitted 1/f
+    line, raised where the median of the spectrum over ``local_decades``
+    around it lies above the line. A spectrum that bends above a straight
+    line then keeps a fitting floor. ``"fit"`` uses the line alone.
 
     A peak counts when its power over the floor exceeds what chi-square noise
     with ``spec.dof`` degrees of freedom reaches with probability ``alpha``
@@ -318,7 +327,22 @@ def spectral_peaks(spec, fit: dict, band: Optional[Tuple[float, float]] = None, 
     if sel.sum() < 3 or not np.isfinite(fit["beta"]):
         return []
     fi = f[sel]
-    db = 10.0 * np.log10(np.maximum(P[sel], 1e-300) / floor(fit, fi))
+    ratio = np.maximum(P[sel], 1e-300) / floor(fit, fi)
+    if floor_kind == "local":
+        lf = np.log10(fi)
+        step = max(1, fi.size // 400)                       # floor on a thinned grid, then interpolated
+        centres = np.arange(0, fi.size, step)
+        med = np.empty(centres.size)
+        for j, c in enumerate(centres):
+            w = (np.abs(lf - lf[c]) <= local_decades / 2.0) & (np.abs(fi - fi[c]) > 1.5 * spec.resolution_hz)
+            med[j] = np.median(ratio[w]) if w.sum() >= 8 else np.nan
+        ok = np.isfinite(med)
+        if ok.sum() >= 2:
+            local = np.interp(lf, lf[centres][ok], med[ok]) / (chi2.ppf(0.5, spec.dof) / spec.dof)
+            ratio = ratio / np.maximum(local, 1.0)          # the local floor only raises the line
+    elif floor_kind != "fit":
+        raise ValueError("floor_kind is 'local' or 'fit'")
+    db = 10.0 * np.log10(ratio)
     n_ind = max(1.0, (band[1] - band[0]) / spec.resolution_hz)
     thr = 10.0 * np.log10(chi2.ppf(1.0 - alpha / n_ind, spec.dof) / spec.dof)
     df = fi[1] - fi[0]

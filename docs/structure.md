@@ -181,7 +181,10 @@ A score addresses a scene at two levels.
 A scene with several looks keeps them as presets of one scene. `water` has
 ten (granite ripples, golden sand, pebble pool, slate film, blue rapids, murky
 shallow, turquoise lagoon, forest stream, blue cove, moss brook). They share one renderer and one parameter set, so a score written
-for one preset runs on the others.
+for one preset runs on the others. `fire` has eleven. Six use the natural flame
+model (woodfire, hearth, log closeup, flame curtain, bonfire, glowing embers)
+and five use drawn tongues (campfire, fireplace, candle, blue burner, spirit
+bowl), plus the three `*_regular` presets with one clear puffing rhythm.
 
 One score with shared targets runs on any scene that supports them, and a
 score can mix both levels. A modulation that exists in one scene only, such
