@@ -110,7 +110,8 @@ def slow_table(sess: Session, skip_s: float = 2.0, regions: Dict[str, Sequence[s
             i0 = int(round(skip_s * fs))
             row = dict(trial=tr.index, region=name, prop=c["prop"], source=c["source"], scene=c.get("scene"),
                        freq_hz=f, paced=c.get("paced", False), seconds=sig.size / fs - skip_s)
-            row["eeg_snr_db"] = tag_snr(sig[i0:], fs, f)["snr_db"]
+            from scipy.signal import detrend
+            row["eeg_snr_db"] = tag_snr(detrend(sig[i0:]), fs, f)["snr_db"]   # electrode drift is a ramp, not a mean
             for band, lim in BANDS.items():
                 env = _envelope(sig, fs, lim)[i0:]
                 z = _at(env, fs, f) * np.exp(-2j * np.pi * f * skip_s)      # phase relative to trial onset

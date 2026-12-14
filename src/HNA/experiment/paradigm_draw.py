@@ -43,7 +43,11 @@ def target_value(tg: dict, t: float) -> float:
         w = 1.0 if (ph / (2 * np.pi)) % 1.0 < tg.get("duty", 0.5) else -1.0
     else:
         w = np.sin(ph)
-    return float(np.clip(tg.get("mean", 0.5) + 0.5 * tg.get("depth", 1.0) * w, 0.0, 1.0))
+    depth = tg.get("depth", 1.0)
+    am = tg.get("am")
+    if am:   # slow envelope on the flicker depth, between 1 - am.depth and 1; the mean luminance stays fixed
+        depth *= 1.0 - am.get("depth", 1.0) * (0.5 - 0.5 * np.sin(2 * np.pi * am["freq_hz"] * t + am.get("phase_rad", 0.0)))
+    return float(np.clip(tg.get("mean", 0.5) + 0.5 * depth * w, 0.0, 1.0))
 
 
 def rgb(v: float):

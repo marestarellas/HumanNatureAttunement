@@ -13,7 +13,7 @@ import pytest
 import HNA
 
 SRC = Path(HNA.__file__).resolve().parent
-OPTIONAL = {"cv2": "HNA.modalities.video"}
+OPTIONAL = {"cv2": "HNA.modalities.video", "bpy": "HNA.generation.blender3d.blender_job"}   # bpy exists only inside Blender
 
 # Names that belong to a particular study (subject layout, condition labels,
 # pipeline file names). None of them may appear in toolbox code.

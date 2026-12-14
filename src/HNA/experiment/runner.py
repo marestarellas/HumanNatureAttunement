@@ -28,8 +28,10 @@ Stimulus of a block (``paradigm.kind``)
 A block can add ``audio`` (a wav file that starts on the first flip, or one
 file per repeat), ``targets`` (brief dimmings per repeat, each
 ``[frame, x, y, radius, n_frames]`` in fractions of the window height from
-the centre) and ``ask`` (a question answered with one digit key after each
-trial). A block with ``prompt: false`` starts without a key press.
+the centre), ``ask`` (a question answered with one digit key after each
+trial) and ``rate`` (ratings after each trial, a list of ``{key, question,
+low, high}``, each answered on a mouse slider from 0 to 100 and sent as a
+``rating`` marker). A block with ``prompt: false`` starts without a key press.
 
 The protocol may hold ``intro`` (text shown once before the first trial) and
 ``break_every`` with ``break_text`` (a pause after every so many trials).
@@ -379,6 +381,41 @@ def main(argv=None) -> None:
             if args.auto:
                 return keys[0]
 
+    def rate(items):
+        """Ask each rating on a mouse slider (0 to 100) confirmed with space.
+
+        Returns a list of (key, value, seconds to confirm), or None on escape.
+        """
+        out = []
+        win.mouseVisible = True
+        for it in items:
+            sl = visual.Slider(win, ticks=(0, 100), labels=(it["low"], it["high"]), granularity=0,
+                               style="rating", size=(0.55 * win.size[0], 22), pos=(0, -0.06 * win.size[1]),
+                               units="pix", color="white", fillColor="red", borderColor="white",
+                               labelHeight=20, flip=False)
+            q = visual.TextStim(win, text=it["question"], color="white", height=26, units="pix",
+                                wrapWidth=0.8 * win.size[0], pos=(0, 0.12 * win.size[1]))
+            hint = visual.TextStim(win, text="Click on the line, then press space.", color=[0.4, 0.4, 0.4],
+                                   height=18, units="pix", pos=(0, -0.22 * win.size[1]))
+            event.clearEvents()
+            t0 = time.time()
+            while True:
+                q.draw(); sl.draw(); hint.draw()
+                draw_patch(False)
+                win.flip()
+                got = event.getKeys(["space", "escape"])
+                if "escape" in got:
+                    win.mouseVisible = False
+                    return None
+                if args.auto:
+                    out.append((it["key"], 50.0, 0.0))
+                    break
+                if "space" in got and sl.getRating() is not None:
+                    out.append((it["key"], float(sl.getRating()), time.time() - t0))
+                    break
+        win.mouseVisible = False
+        return out
+
     t_end = time.time() + args.wait_recorder
     while args.wait_recorder and not (mk.have_consumers() and fr.have_consumers()) and time.time() < t_end:
         text.text = "Waiting for the recorder"
@@ -518,6 +555,13 @@ def main(argv=None) -> None:
                 break
             send("response", trial=ti, answer=ans, n_targets=len(targets),
                  n_left=sum(1 for tg in targets if tg[1] < 0), n_right=sum(1 for tg in targets if tg[1] > 0))
+        if b.get("rate"):
+            got = rate(b["rate"])
+            if got is None:
+                aborted = True
+                break
+            for key, value, rt in got:
+                send("rating", trial=ti, item=key, value=value, rt_s=round(rt, 3))
     send("session_end", aborted=aborted)
     for _ in range(int(R * 0.5)):                                      # let the recorder take the last samples
         win.flip()

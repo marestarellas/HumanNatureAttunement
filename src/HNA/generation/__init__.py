@@ -28,6 +28,10 @@ engine or TouchDesigner.
   frequency-phase coding, hemifield tagging, intermodulation, radial
   motion, fast periodic oddball), rendered offline or drawn live by
   ``scripts/presentation/psychopy_tagging.py``.
+- ``HNA.generation.soundscape``: sound for the plant scenes (wind, leaf
+  rustle, grass swish). The loudness follows the wind series of the video
+  frame by frame, so the sound carries its 1/f exponent and its tagged
+  frequencies, and leaf clicks speed up with the wind as the leaves do.
 - ``HNA.generation.channels``: image tracks (gain, warmth, contrast,
   saturation, whole frame or regional) and playback speed, for rendered
   or filmed video.

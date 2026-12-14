@@ -22,8 +22,9 @@ Motion and its controlled form share one modulation, a speed between 0.2 and
 1.8 times the mean. The scene of a trial rotates over the four scenes with the
 frequency and the repeat, from an offset set by the participant code.
 
-**Slow tier** (0.1 to 1 Hz, the band of breathing and of the slow rhythms of
-the heart). Each frequency appears once in four forms, for 60 s each: the
+**Slow tier** (0.1 to 4 Hz, the band of breathing, of the slow rhythms of
+the heart, and of sway, waves and flames). Each frequency appears once in
+four forms, for 60 s each (30 s at 2 and 4 Hz): the
 disk, the drifting texture, a scene whose sunlight follows the sine, and a
 scene whose wind follows it. The scene physics carries the slow drive, since
 wind, waves and clouds look natural at these rates. Paced breathing is an
@@ -48,7 +49,7 @@ __all__ = ["FAST_LIGHT_HZ", "FAST_MOTION_HZ", "GAMMA_HZ", "SLOW_HZ", "FAST_SCENE
 FAST_LIGHT_HZ = (3.0, 4.0, 5.0, 6.0, 7.5, 10.0, 12.0, 15.0, 20.0, 30.0)
 FAST_MOTION_HZ = (3.0, 4.0, 5.0, 6.0, 7.5, 10.0, 12.0, 15.0)
 GAMMA_HZ = (40.0,)                       # light only, on a display of 120 Hz or more
-SLOW_HZ = (0.1, 0.25, 0.5, 1.0)
+SLOW_HZ = (0.1, 0.25, 0.5, 1.0, 2.0, 4.0)
 PACED_HZ = (0.1, 0.25)                   # breathing rates a participant can follow
 FAST_SCENES: Dict[str, Tuple[str, str]] = {"fire": ("fire", "log_closeup"), "water": ("water", "turquoise_lagoon"),
                                            "trees": ("trees", "leaf_closeup"), "grass": ("grass", "meadow")}
@@ -62,6 +63,7 @@ SPEED_DEPTH = 0.8                        # speed between 1 - depth and 1 + depth
 DRIFT_SPEED = 0.1                        # texture drift, window widths per second
 SLOW_LIGHT_DEPTH, SLOW_WIND_DEPTH = 0.3, 0.6
 FAST_S, SLOW_S, PLAIN_S = 12.0, 60.0, 30.0
+SLOW_SHORT_S = 30.0                      # slow-tier trials at 2 Hz and above (60 cycles or more)
 FPS_FAST, FPS_SLOW = 60.0, 30.0
 REPEATS = 3
 
@@ -172,8 +174,9 @@ def design(participant: str = "00", refresh_hz: float = 60.0, paced: bool = Fals
                 text = (f"Watch {what} for one minute. {look}" + chr(10) + chr(10)
                         + f"Breathe in as {rise} and out as it falls back. One breath takes {period:g} seconds.")
             else:
-                text = f"Watch {what} for one minute. {look} Breathe as you like."
+                text = f"Watch {what} for {'one minute' if f < 2.0 else 'half a minute'}. {look} Breathe as you like."
             label = f"slow_{prop}_{source}_{f:g}Hz"
+            dur = SLOW_S if f < 2.0 else SLOW_SHORT_S
             if source == "disk":
                 P = _disk(f, R, list(size))
             elif source == "texture":
@@ -181,13 +184,13 @@ def design(participant: str = "00", refresh_hz: float = 60.0, paced: bool = Fals
             else:
                 P = dict(kind="clip", file=f"stimuli/{clip_name('slow', scene, f, prop)}.mp4", start=0,
                          hold=hold_slow)
-            sblocks.append(dict(label=label, part="ladder_slow", duration_s=SLOW_S, repeats=1, text=text,
+            sblocks.append(dict(label=label, part="ladder_slow", duration_s=dur, repeats=1, text=text,
                                 tags=dict(freqs_hz=[f], phases_rad=[PHASE]), paradigm=P,
                                 cond=dict(tier="slow", prop=prop, source=source, freq_hz=f, scene=scene,
                                           paced=bool(pace))))
     slow = dict(name="ladder_slow_paced" if paced else "ladder_slow", participant=str(participant), seed=seed,
                 refresh_hz=R, size=list(size), iti_s=2.5, shuffle=True,
-                intro="Each trial lasts one minute. Press space when you are ready for the next one.",
+                intro="Each trial lasts half a minute to one minute. Press space when you are ready for the next one.",
                 blocks=sblocks, notes=dict(n_trials=len(sblocks), scenes=SLOW_SCENES, paced=bool(paced),
                                            light_depth=SLOW_LIGHT_DEPTH, wind_depth=SLOW_WIND_DEPTH))
     return fast, slow

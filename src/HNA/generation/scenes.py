@@ -319,3 +319,23 @@ def _rain(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
     r = rain.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
                         score=score, regions=regions, seed=seed, codec=codec, **kw)
     return SceneResult("rain", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))
+
+
+def _plants3d_defaults(preset="birch_grove", wind=None, sun=None, **kw):
+    from . import blender3d as _b
+    w = wind or _b.PRESETS[preset]["wind"]
+    s = sun or _b.Sun()
+    return {"sun.intensity": s.intensity, "wind.speed_ms": w.speed_ms, "wind.turbulence": w.turbulence}
+
+
+@register_scene("plants3d", targets=("wind.", "leaves.", "sun.", "image."),
+                description="Birches and a meadow in 3D, wind from the toolbox's physics, rendered by Blender "
+                            "(presets birch_grove, meadow)",
+                shared={"light.intensity": "sun.intensity", "motion.turbulence": "wind.turbulence",
+                        "wind.strength": "wind.speed_ms"},
+                defaults=_plants3d_defaults)
+def _plants3d(out, duration_s, fps, resolution, score, regions, seed, codec, **kw):
+    from . import blender3d
+    r = blender3d.synthesise(str(out), duration_s=duration_s, fps=fps, resolution=resolution,
+                             score=score, regions=regions, seed=seed, codec=codec, **kw)
+    return SceneResult("plants3d", r.out, r.duration_s, r.fps, tuple(r.resolution), r.seed, r, list(r.notes))

@@ -4,6 +4,29 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.13.0 (2026-12)
+
+v0.13.0 adds mouse ratings to the runner, a 3D plant scene rendered by
+Blender, and a wind soundscape.
+
+Added:
+- Runner field `rate`: after each trial, a list of `{key, question, low,
+  high}` items answered on mouse sliders from 0 to 100 and confirmed with
+  space. Each answer is sent as a `rating` marker with its response time.
+- Scene `plants3d` (`HNA.generation.blender3d`): birches and a meadow in
+  3D, moved by the toolbox's wind physics and rendered by Blender (presets
+  `birch_grove` and `meadow`). The Blender side lives in `blender_job.py`.
+- `HNA.generation.soundscape`: wind, leaf rustle and grass swish whose
+  loudness follows the wind series of the video frame by frame.
+- Flicker targets accept `am` (a slow envelope on the flicker depth at
+  fixed mean luminance).
+
+Changed:
+- The ladder's slow tier runs from 0.1 to 4 Hz (2 and 4 Hz added, 30 s
+  each), and its EEG SNR is taken on detrended data.
+- `tagging_session.py` makes the process DPI-aware on Windows, so display
+  scaling does not resample the window.
+
 ## v0.12.0 (2026-12)
 
 v0.12.0 adds the frequency ladder.

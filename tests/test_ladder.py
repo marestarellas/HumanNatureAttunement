@@ -19,7 +19,7 @@ def test_design_counts_and_balance():
     scenes = [c["scene"] for b in fast["blocks"] for c in b["cond"] if c["scene"]]
     counts = np.bincount([list(L.FAST_SCENES).index(s) for s in scenes])
     assert counts.max() - counts.min() <= 3
-    assert 25 < L.minutes(fast) < 28 and 16 < L.minutes(slow) < 18
+    assert 25 < L.minutes(fast) < 28 and 20 < L.minutes(slow) < 22   # 16 one-minute and 8 half-minute slow trials
     assert {(b["cond"]["prop"], b["cond"]["source"], b["cond"]["freq_hz"]) for b in slow["blocks"]} == \
         {(p, s, f) for p, s in (("light", "disk"), ("motion", "texture"), ("light", "scene"), ("motion", "scene"))
          for f in L.SLOW_HZ}
