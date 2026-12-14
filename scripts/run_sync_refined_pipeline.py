@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
-"""Run the BIAL-report pipeline with the REFINED audio sync, side by side with
-the hand-sync outputs (nothing under data/processed, results/<x> or
+"""Run the BIAL-report pipeline with the REFINED or the HAND audio sync, side by
+side with the original outputs (nothing under data/processed, results/<x> or
 reports/*/figures is written).
 
-  data/sync_refined/processed/   preprocessing outputs (01-04, + ECG/HRV)
-  results/sync_refined/          coupling results, stats, figures, logs
+  --sync refined (default)
+    data/sync_refined/processed/   preprocessing outputs (01-04, + ECG/HRV)
+    results/sync_refined/          coupling results, stats, figures, logs
+  --sync hand
+    data/sync_hand/processed/      copy of the analysis inputs in data/processed
+    results/sync_hand/             same analyses on the hand-sync data
 
-Steps
+Steps (refined)
   1. 01_align_and_annotate.py --sync-source refined (audio_sync_refined from config;
      subjects without one fall back to audio_sync)
   2. 02-04 on the refined processed root
   3. ECG/HRV: copied from data/processed when merged_annotated_cut.csv is
      byte-identical (it is: audio_sync only changes the audio side); otherwise
      recomputed with 05_preprocess_ecg.py + extract_hrv_features.py
+Steps (hand)
+  1-3. copy merged_annotated_with_audio.csv, audio_<COND>.wav, ecg_processed/ and
+     hrv_features_*.csv from data/processed (some analysis scripts write their
+     per-subject JSONs next to their inputs, so they never run on data/processed)
+Both
   4. All coupling analyses, stats and report figures, with explicit output dirs
 
 Usage
-  python scripts/run_sync_refined_pipeline.py                 # full run (~45 min, ~5 GB)
+  python scripts/run_sync_refined_pipeline.py                 # refined, full (~45 min, ~5 GB)
   python scripts/run_sync_refined_pipeline.py --skip-preproc  # reuse data/sync_refined
-Compare against the hand-sync run with results/audio_sync_refinement/claims_comparison.csv.
+  python scripts/run_sync_refined_pipeline.py --sync hand     # hand reference (~30 min, ~2.6 GB)
+  python scripts/compare_sync_claims.py                       # -> results/audio_sync_refinement/
 """
 import argparse, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -26,12 +36,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 HAND = DATA / "processed"
-REF_ROOT = DATA / "sync_refined"
-REF = REF_ROOT / "processed"
-OUT = ROOT / "results" / "sync_refined"
 SUBS2 = ["02", "03", "04", "05", "06"]
 SUBS1 = [s.lstrip("0") for s in SUBS2]
 ENV = dict(os.environ, PYTHONPATH=str(ROOT / "src"), MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
+REF_ROOT = REF = OUT = None
+
+
+def configure(sync):
+    global REF_ROOT, REF, OUT
+    REF_ROOT = DATA / f"sync_{sync}"
+    REF = REF_ROOT / "processed"
+    OUT = ROOT / "results" / f"sync_{sync}"
 
 
 def sha(p, chunk=1 << 22):
@@ -62,7 +77,30 @@ class Runner:
             raise SystemExit(f"step {name} failed; see {log}")
 
 
-def preprocess(r):
+def copy_ecg_hrv():
+    for s in SUBS2:
+        src, dst = HAND / f"sub-{s}", REF / f"sub-{s}"
+        (dst / "tables").mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src / "ecg_processed", dst / "ecg_processed", dirs_exist_ok=True)
+        for f in (src / "tables").glob("hrv_features_*.csv"):
+            shutil.copy2(f, dst / "tables" / f.name)
+
+
+def preprocess_hand(r):
+    for s in SUBS2:
+        src, dst = HAND / f"sub-{s}", REF / f"sub-{s}"
+        (dst / "tables").mkdir(parents=True, exist_ok=True)
+        (dst / "audio").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / "tables" / "merged_annotated_with_audio.csv", dst / "tables")
+        for f in (src / "audio").glob("audio_*.wav"):
+            shutil.copy2(f, dst / "audio" / f.name)
+    copy_ecg_hrv()
+    r.status.append(dict(step=0, name="copy hand-sync analysis inputs from data/processed", rc=0))
+    (OUT / "status.json").write_text(json.dumps(r.status, indent=1))
+    print("hand-sync inputs copied to", REF, flush=True)
+
+
+def preprocess_refined(r):
     r.run("01_align_and_annotate", "scripts/preprocessing/01_align_and_annotate.py",
           "--subjects", *SUBS2, "--sync-source", "refined", "--output-dir", REF, "--overwrite")
     r.run("02_compute_audio_envelopes", "scripts/preprocessing/02_compute_audio_envelopes.py",
@@ -80,11 +118,7 @@ def preprocess(r):
             full.unlink()  # identical to data/processed (does not depend on audio_sync); ~300 MB each
     (OUT / "eeg_physio_identity_check.json").write_text(json.dumps(identical, indent=1))
     if all(identical.values()):
-        for s in SUBS2:
-            src, dst = HAND / f"sub-{s}", REF / f"sub-{s}"
-            shutil.copytree(src / "ecg_processed", dst / "ecg_processed", dirs_exist_ok=True)
-            for f in (src / "tables").glob("hrv_features_*.csv"):
-                shutil.copy2(f, dst / "tables" / f.name)
+        copy_ecg_hrv()
         print("ECG/HRV copied from data/processed (EEG/physio tables identical)")
     else:
         print(f"EEG/physio tables differ {identical}; recomputing ECG/HRV")
@@ -146,10 +180,13 @@ def analyses(r):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--skip-preproc", action="store_true", help="reuse data/sync_refined/processed")
+    ap.add_argument("--sync", choices=["refined", "hand"], default="refined",
+                    help="refined (default): audio_sync_refined; hand: the original audio_sync reference")
+    ap.add_argument("--skip-preproc", action="store_true", help="reuse data/sync_<sync>/processed")
     a = ap.parse_args()
+    configure(a.sync)
     r = Runner()
     if not a.skip_preproc:
-        preprocess(r)
+        (preprocess_hand if a.sync == "hand" else preprocess_refined)(r)
     analyses(r)
     print(f"done -> {OUT}")

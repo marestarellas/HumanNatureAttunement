@@ -242,6 +242,8 @@ Running with the refined sync (outputs kept separate from the hand-sync run):
 ```bash
 python scripts/preprocessing/01_align_and_annotate.py --sync-source refined   # -> data/sync_refined/processed
 python scripts/run_sync_refined_pipeline.py                                   # full chain -> results/sync_refined/
+python scripts/run_sync_refined_pipeline.py --sync hand                       # hand reference -> results/sync_hand/
+python scripts/compare_sync_claims.py                                         # -> results/audio_sync_refinement/claims_comparison.csv
 ```
 Default behaviour (`--sync-source hand`, `data/processed`, `results/`) is
 unchanged.

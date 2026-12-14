@@ -13,6 +13,12 @@ effect on the BIAL preliminary report. See REPORT.md, section
 | `eeg_stats_comparison.csv` | EEG-audio LMM table (band x metric) for both runs. |
 | `per_subject_resp.csv` | Per-subject whole-condition respiration-audio coupling for both runs (sub-03 identical by construction). |
 
-Reproduce: `python scripts/preprocessing/_refine_audio_sync.py` (needs
-`data/processed/sub-XX/tables/merged_annotated.csv` and the raw WAVs), then
-`python scripts/run_sync_refined_pipeline.py`.
+Reproduce:
+```bash
+python scripts/preprocessing/_refine_audio_sync.py            # audio_sync_refinement.csv (needs data/processed merged_annotated.csv + raw WAVs)
+python scripts/run_sync_refined_pipeline.py --sync refined    # results/sync_refined (~45 min, ~5 GB in data/sync_refined)
+python scripts/run_sync_refined_pipeline.py --sync hand       # results/sync_hand    (~30 min, ~2.6 GB in data/sync_hand)
+python scripts/compare_sync_claims.py                         # claims_comparison.csv, eeg_stats_comparison.csv, per_subject_resp.csv
+```
+`_refine_audio_sync.py` writes `audio_sync_refinement.csv`; the figure and the
+listening clips were made with the same method during the analysis session.
