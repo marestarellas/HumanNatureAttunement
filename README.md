@@ -22,7 +22,7 @@ This repository holds the toolbox side of the project:
 
 The pilot study (n = 5, sea-coast field recordings on the coasts of Chile
 and Mallorca, Spain) has its analyses in
-[marestarellas/sea-project-pilot](https://github.com/marestarellas/sea-project-pilot).
+[marestarellas/HNA-Pilot](https://github.com/marestarellas/HNA-Pilot).
 It installs a pinned release of this toolbox, so work on the toolbox leaves
 the pilot results reproducible.
 
