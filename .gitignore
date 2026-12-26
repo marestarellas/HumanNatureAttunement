@@ -66,11 +66,6 @@ htmlcov/
 data/*
 !data/README.md
 
-# Experiments: rendered media and test-run logs stay on the machine
-experiments/**/stimuli/
-experiments/sources/media/
-experiments/**/work/
-experiments/**/*.frames.csv
 __pycache__/
 
 # Preview renders and example clips

@@ -1,5 +1,7 @@
 # Spectral-exponent tracking with the Core-8
 
+The recorded instances of this experiment (participant protocols, stimuli and session scripts) live in the HNA-Experiments repository, which runs these commands from its pinned copy of the toolbox.
+
 This experiment replicates the audio-visual task of Waschke et al. (2021,
 eLife 10:e70068) on the Unicorn BCI Core-8 and extends it to rendered natural
 scenes that carry the same 1/f temporal structure.

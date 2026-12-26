@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 import numpy as np
-from scipy.signal import welch, periodogram, detrend
+from scipy.signal import welch, periodogram, detrend, coherence, csd
 
 from .drivers import (Driver, Sine, Square, Tones, Pacer, PowerLawNoise,
                       WindTurbulence, Affine, Clip, Delay, Sum, Product)
@@ -28,7 +28,7 @@ from .score import Score
 from ..core.spectral import spectral_exponent, peak_snr  # noqa: F401  (one copy, in HNA.core)
 
 __all__ = ["measure_video", "spectral_exponent", "peak_snr", "follow",
-           "validate_track", "default_measure"]
+           "validate_track", "default_measure", "tag_snr", "drive_transfer", "frame_measures"]
 
 _LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -180,3 +180,63 @@ def validate_track(video, score: Score, target: str, measure: Optional[str] = No
         checks.append(bool(np.isfinite(b_meas) and abs(b_meas - b_drv) <= beta_tol))
     out["passed"] = bool(all(checks))
     return out
+
+
+# --------------------------------------------------------------------------- tagged clips (HNA.generation.naturalistic)
+def tag_snr(x, fs: float, f: float, window_s: Optional[tuple] = None, n_side: int = 10) -> float:
+    """Amplitude at ``f`` over the mean of ``n_side`` bins on each side, skipping the adjacent bin.
+
+    ``window_s`` = (start, end) in seconds crops the series first. Choose it so the
+    window holds whole tag cycles (1-41 s for a 41 s trial at 7.5 or 17.5 Hz),
+    otherwise the tag spreads over two bins.
+    """
+    x = np.asarray(x, float)
+    if window_s is not None:
+        x = x[int(window_s[0] * fs):int(window_s[1] * fs)]
+    x = x - x.mean()
+    A = np.abs(np.fft.rfft(x))
+    q = np.fft.rfftfreq(len(x), 1 / fs)
+    i = int(np.argmin(np.abs(q - f)))
+    return float(A[i] / np.r_[A[i - n_side - 1:i - 1], A[i + 2:i + n_side + 2]].mean())
+
+
+def drive_transfer(x, m, fs: float, band=(0.25, 3.0), window_s: float = 4.0) -> tuple:
+    """How a measured series ``x`` follows a drive ``m``.
+
+    Returns the mean magnitude-squared coherence over ``band`` and the spectral
+    exponent of the drive-locked part of ``x`` (|Pxm|^2 / Pmm) over the same band.
+    """
+    x = np.asarray(x, float) - np.mean(x)
+    nper = int(window_s * fs)
+    f, C = coherence(m, x, fs, nperseg=nper)
+    _, Pxy = csd(m, x, fs, nperseg=nper)
+    _, Pmm = welch(m, fs, nperseg=nper)
+    D = np.abs(Pxy) ** 2 / (Pmm + 1e-30)
+    k = (f >= band[0]) & (f <= band[1])
+    return float(C[k].mean()), float(-np.polyfit(np.log10(f[k]), np.log10(D[k] + 1e-30), 1)[0])
+
+
+def frame_measures(path, size, blur_px: float = 1.6) -> Dict[str, np.ndarray]:
+    """Per-frame grey measures of a clip, streamed: ``luminance`` (mean), ``detail`` (mean absolute
+    difference from a ``blur_px`` Gaussian blur) and ``frame_change`` (mean absolute difference from the
+    previous frame, each frame divided by its mean, so brightness drives do not count as motion)."""
+    import subprocess
+    import cv2
+    W, H = size
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         stdout=subprocess.PIPE)
+    L, D, C, prev = [], [], [], None
+    while True:
+        b = p.stdout.read(W * H)
+        if len(b) < W * H:
+            break
+        g = np.frombuffer(b, np.uint8).reshape(H, W).astype(np.float32) / 255
+        L.append(g.mean())
+        D.append(np.abs(g - cv2.GaussianBlur(g, (0, 0), blur_px)).mean())
+        g = g / max(g.mean(), 1e-3)
+        C.append(np.nan if prev is None else np.abs(g - prev).mean())
+        prev = g
+    p.wait()
+    if len(C) > 1:
+        C[0] = C[1]
+    return dict(luminance=np.array(L), detail=np.array(D), frame_change=np.array(C))

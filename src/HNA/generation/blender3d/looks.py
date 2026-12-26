@@ -2,7 +2,8 @@
 
     blender --background --factory-startup --disable-autoexec --python looks.py -- LOOK OUT [samples] [WxH] [frames]
 
-LOOK is tree_below, canopy, sun_flecks or meadow_low. With frames > 0, OUT is a
+LOOK is tree_below, canopy, sun_flecks or meadow_low. POLYHAVEN_DIR points to the downloaded
+Poly Haven assets (default ~/tools/assets/polyhaven). With frames > 0, OUT is a
 folder of PNG frames, otherwise one PNG. Environment variables set the drive:
 WIND (m/s, mean), WIND_HZ and WIND_DEPTH (a sine on the wind speed), LIGHT_HZ
 and LIGHT_DEPTH (a sine on the sunlight), TURB (gust intensity), MBLUR (1 for
@@ -18,7 +19,7 @@ SAMPLES = int(argv[2]) if len(argv) > 2 else 48
 RES = tuple(int(v) for v in argv[3].split("x")) if len(argv) > 3 else (960, 540)
 NFRAMES = int(argv[4]) if len(argv) > 4 else 0
 FPS = float(os.environ.get("FPS", "30"))
-ROOT = "C:/Users/skite/tools/assets/polyhaven"
+ROOT = os.environ.get("POLYHAVEN_DIR", os.path.expanduser("~/tools/assets/polyhaven"))   # Poly Haven scans (CC0)
 HERE = os.path.dirname(os.path.abspath(__file__))
 env = lambda k, d: float(os.environ.get(k, d))
 

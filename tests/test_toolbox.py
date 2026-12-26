@@ -13,7 +13,8 @@ import pytest
 import HNA
 
 SRC = Path(HNA.__file__).resolve().parent
-OPTIONAL = {"cv2": "HNA.modalities.video", "bpy": "HNA.generation.blender3d.blender_job"}   # bpy exists only inside Blender
+OPTIONAL = {"cv2": ("HNA.modalities.video",),
+            "bpy": tuple(f"HNA.generation.blender3d.{m}" for m in ("blender_job", "looks", "wind_gn", "wind_tree"))}   # bpy exists only inside Blender
 
 # Names that belong to a particular study (subject layout, condition labels,
 # pipeline file names). None of them may appear in toolbox code.
@@ -31,7 +32,7 @@ def _all_modules():
 @pytest.mark.parametrize("name", sorted(_all_modules()))
 def test_every_module_imports(name):
     for dep, prefix in OPTIONAL.items():
-        if name.startswith(prefix) and importlib.util.find_spec(dep) is None:
+        if name.startswith(prefix) and importlib.util.find_spec(dep) is None:  # prefix is a tuple
             pytest.skip(f"{name} needs optional dependency {dep}")
     importlib.import_module(name)
 

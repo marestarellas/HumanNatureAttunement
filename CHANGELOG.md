@@ -4,6 +4,34 @@ Versions follow `MAJOR.MINOR.PATCH`. While the toolbox is in 0.x, a minor
 version may remove or rename public names, and every such change is listed
 here with its replacement.
 
+## v0.14.0 (2026-12)
+
+v0.14.0 brings the stimulus pieces of the recording experiments into the
+toolbox. The experiments themselves (designs, protocols, session scripts)
+moved to the HNA-Experiments repository, which pins this release.
+
+Removed:
+- `experiments/` and the experiment reports, now in HNA-Experiments.
+
+Added:
+- `HNA.generation.naturalistic`: frequency tags and 1/f drives inside
+  rendered or filmed scenes. `onef_drive` (1/f^x series with a band and
+  notches around the tag set), `cosine_tag`, `ImageTagger` (light, glints,
+  shimmer, flutter and pulse tags carried by the scene's own light and
+  detail), `noise_texture` and `DriftingTexture` (a non-natural control),
+  `source_time` and `FlowRetimer` (speed drives by optical-flow
+  interpolation), `SpatialSlope` and `ClipWriter` (all-intra H.264).
+  Built from these pieces, the visual and short-series builds reproduce
+  their delivered stimuli frame for frame.
+- `HNA.generation.validate`: `tag_snr` (amplitude at the tag over the
+  neighbouring bins, optionally on a window of whole cycles),
+  `drive_transfer` (coherence with a drive and the exponent of the
+  drive-locked part) and `frame_measures` (per-frame luminance, fine detail
+  and mean-normalised frame change of a clip).
+- `HNA.generation.blender3d.looks`: close-up Poly Haven looks (tree seen
+  from below, canopy, sun flecks, meadow) with per-frame wind and light,
+  rendered by Blender. `POLYHAVEN_DIR` points to the assets.
+
 ## v0.13.0 (2026-12)
 
 v0.13.0 adds mouse ratings to the runner, a 3D plant scene rendered by

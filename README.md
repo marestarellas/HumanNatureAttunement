@@ -26,6 +26,11 @@ and Mallorca, Spain) has its analyses in
 It installs a pinned release of this toolbox, so work on the toolbox leaves
 the pilot results reproducible.
 
+The recording experiments on the Unicorn Core-8 (1/f tracking, frequency
+ladder, short series, visual experiment) live in
+[AntoineBellemare/HNA-Experiments](https://github.com/AntoineBellemare/HNA-Experiments),
+which pins this toolbox in the same way.
+
 ## What's in the toolbox
 
 The HNA toolbox is built around the question *"do two 1-D physiological/sensory

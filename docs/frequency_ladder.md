@@ -1,5 +1,7 @@
 # Frequency ladder
 
+The recorded instances of this experiment (participant protocols, stimuli and session scripts) live in the HNA-Experiments repository, which runs these commands from its pinned copy of the toolbox.
+
 The ladder presents the same temporal frequencies in controlled stimuli and
 in rendered natural scenes, for light and for motion, from 0.1 to 30 Hz (40
 Hz on a 120 Hz display). It runs with the session runner of the tagging
