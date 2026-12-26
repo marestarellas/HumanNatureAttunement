@@ -1,0 +1,92 @@
+{
+ "e1_disk_7.5Hz_x1": {
+  "tag_snr": 9.649955104369296,
+  "slope_coh": 0.9999999999999911,
+  "slope_exp": 0.8988519853464034,
+  "x": 1
+ },
+ "e1_disk_12Hz_x3": {
+  "tag_snr": 439544733.6244348,
+  "slope_coh": 0.9999999999993515,
+  "slope_exp": 3.1107634055731666,
+  "x": 3
+ },
+ "e1_disk_10Hz_x3": {
+  "tag_snr": 517648557.49765855,
+  "slope_coh": 0.9999999999994419,
+  "slope_exp": 3.2533191399080965,
+  "x": 3
+ },
+ "e1_disk_17.5Hz_x1": {
+  "tag_snr": 9.650207829324604,
+  "slope_coh": 0.9999999999999893,
+  "slope_exp": 0.9961790725240578,
+  "x": 1
+ },
+ "e1_brightnessTag_speedSlope_x1": {
+  "n_frames": 4920,
+  "tag_measure": "luminance",
+  "tag_snr": 427.1530453212803,
+  "lum_snr12": 427.1530453212803,
+  "slope_measure": "frame_change",
+  "slope_coh": 0.9662213593397969,
+  "slope_exp": 1.0366433489104114,
+  "x": 1,
+  "mean_lum": 0.31666553020477295
+ },
+ "e1_brightnessTag_sslopeSlope_x3": {
+  "n_frames": 4920,
+  "tag_measure": "luminance",
+  "tag_snr": 405.96389020306,
+  "lum_snr12": 405.96389020306,
+  "slope_measure": "spatial_slope",
+  "slope_coh": 0.4313743850146796,
+  "slope_exp": 3.2405432380564423,
+  "x": 3,
+  "mean_lum": 0.32917577028274536
+ },
+ "e1_brightnessTag_speedSlope_x3": {
+  "n_frames": 4920,
+  "tag_measure": "luminance",
+  "tag_snr": 399.0133067827229,
+  "lum_snr12": 399.0133067827229,
+  "slope_measure": "frame_change",
+  "slope_coh": 0.6441514586572398,
+  "slope_exp": 3.046626067730031,
+  "x": 3,
+  "mean_lum": 0.3289792835712433
+ },
+ "e1_speedTag_sslopeSlope_x1": {
+  "n_frames": 4920,
+  "tag_measure": "frame_change",
+  "tag_snr": 30.22613460129041,
+  "lum_snr12": 1.3021194677921495,
+  "slope_measure": "spatial_slope",
+  "slope_coh": 0.944159324602738,
+  "slope_exp": 1.233750744457754,
+  "x": 1,
+  "mean_lum": 0.32928138971328735
+ },
+ "e1_speedTag_brightnessSlope_x1": {
+  "n_frames": 4920,
+  "tag_measure": "frame_change",
+  "tag_snr": 13.950698956181945,
+  "lum_snr12": 1.7166365139296702,
+  "slope_measure": "luminance",
+  "slope_coh": 0.9786977772707687,
+  "slope_exp": 0.877630353936637,
+  "x": 1,
+  "mean_lum": 0.3165270984172821
+ },
+ "e1_speedTag_brightnessSlope_x3": {
+  "n_frames": 4920,
+  "tag_measure": "frame_change",
+  "tag_snr": 52.83568782295512,
+  "lum_snr12": 1.1322064129150187,
+  "slope_measure": "luminance",
+  "slope_coh": 0.6613090618932728,
+  "slope_exp": 2.9478437860358215,
+  "x": 3,
+  "mean_lum": 0.31664201617240906
+ }
+}

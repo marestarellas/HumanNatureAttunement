@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the rhythms of rendered water</title>
+<meta name="claude:search" content="A results page on rendered shallow-water video. It shows four water styles as looping clips, a table of which image measure (brightness, colour, contrast, frame change, optical flow) picks up a 0.3 Hz rhythm applied to light, clarity, ripples, current or wave speed, a comparison of ways to estimate 1/f slope and find frequencies on 16 s and 60 s clips, and a check of the whole frame against a 3 by 3 grid. Dark page with videos, a heat table and small spectra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one column of sections; videos first, then a heat table (rows: what was driven, columns: measures), then method tables */
+  --bg: #0a1315; --panel: #101c1f; --rule: #1f3034; --ink: #e7efee; --muted: #8ea4a3;
+  --drive: #f2b84b; --read: #7fd3d8; --heat: 127, 211, 216;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.08; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 24px; margin: 0 0 6px; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 22px 0 6px; }
+p { margin: 0 0 10px; max-width: 74ch; }
+.lede, .sub { color: var(--muted); }
+.lede b, .sub b { color: var(--ink); font-weight: 500; }
+section { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--rule); }
+code { font-family: var(--mono); font-size: 0.9em; color: var(--ink); }
+.shows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.show { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+video { display: block; width: 100%; aspect-ratio: 8 / 5; background: #000; }
+video:focus-visible, button:focus-visible { outline: 2px solid var(--drive); outline-offset: 2px; }
+figcaption { padding: 8px 12px 10px; display: grid; gap: 2px; font-size: 14px; }
+figcaption b { font-family: var(--display); font-size: 17px; font-weight: 600; }
+figcaption span { color: var(--muted); }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+thead .fam th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; text-align: center; border-bottom: 0; padding-bottom: 0; }
+td small, th small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.heat td.c { font-family: var(--mono); text-align: center; min-width: 78px; }
+.heat td.c.on { font-weight: 500; }
+.heat td.c.off { color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.key i { display: inline-block; width: 26px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; min-width: 0; }
+.card .cap { padding: 8px 10px 2px; font-size: 14px; }
+.card .cap b { font-family: var(--display); font-size: 16px; }
+.card .cap span { color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+.minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; padding: 4px 10px 10px; }
+.mini .t { font: 11.5px var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
+.mini .t b { color: var(--read); font-weight: 500; }
+.mini svg, .big svg { display: block; width: 100%; height: auto; }
+svg text { font: 9px var(--mono); fill: var(--muted); }
+.big { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin-top: 12px; max-width: 760px; }
+.yes { color: var(--read); } .no { color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+ul { margin: 0; padding-left: 18px; max-width: 78ch; color: var(--muted); }
+ul b { color: var(--ink); font-weight: 500; }
+@media (max-width: 860px) { .shows, .cards, .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Reading the rhythms of rendered water</h1>
+  <p class="lede">Four new water styles, then three checks on how the toolbox reads a rhythm out of a clip. <b>The first</b> shows which image measure picks up a rhythm placed in the light, the clarity, the ripples, the current or the wave speed. <b>The second</b> compares ways of estimating frequencies and 1/f slope on 16 s and 60 s clips. <b>The third</b> compares the whole frame with nine tiles of it.</p>
+</header>
+
+<section>
+  <h2>Four new styles</h2>
+  <p class="sub">Each is a preset of the one <code>water</code> scene, rendered at 960 × 600 for 24 s with nothing driven. The toolbox now holds ten presets.</p>
+  <div class="shows"><!--SHOWS--></div>
+</section>
+
+<section>
+  <h2>Which measure sees which change</h2>
+  <p class="sub">Six 60 s clips of the turquoise lagoon. In each, one property follows a 0.3 Hz sine and the rest stays fixed. Every frame is reduced to one number by each measure, and the table gives <b>the share of that number's variance carried by 0.3 Hz</b>. A filled cell marks a peak at 0.3 Hz that stands above the 1/f part of the spectrum.</p>
+  <div class="scroll"><table class="heat" id="heat"></table></div>
+  <div class="key"><span><i style="background:rgba(var(--heat),0.85)"></i>peak present, darker for a larger share</span><span><i style="border:1px solid var(--rule)"></i>no peak at 0.3 Hz</span></div>
+  <h3>What the table shows</h3>
+  <ul>
+    <li><b>Brightness and colour</b> carry a change of sunlight almost entirely (98%) and stay flat when the current or the wave speed changes (1 to 2%).</li>
+    <li><b>Flow speed</b> carries the current (92%) and the wave speed (96%), and holds no peak when the light or the clarity changes.</li>
+    <li><b>Frame change</b> responds to every driven property, weakly for sunlight (18%), so a peak there says that something pulses and leaves open what.</li>
+    <li><b>Contrast</b> carries clarity (88%) and ripple strength (96%), the two properties that reshape the picture.</li>
+    <li><b>Ripple strength</b> reaches most measures, brightness included (77%), since stronger ripples focus more light on the bed.</li>
+    <li><b>The clip with nothing driven</b> holds no peak at 0.3 Hz in any measure.</li>
+  </ul>
+  <h3>The six clips</h3>
+  <p class="sub">A 20 s excerpt of each, with the spectrum of four measures from 0.03 to 11 Hz. The dashed gold line marks 0.3 Hz and the grey line is the fitted 1/f part.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <h2>Techniques for frequencies and slope</h2>
+  <p class="sub">Four 60 s clips of the moss brook, with ripple strength as the driven property and contrast as the measure. Each technique is run on the first 16 s and on the full 60 s.</p>
+  <h3>1/f slope</h3>
+  <p class="sub">The driver is noise of slope 0, 1 or 2. Each cell gives the slope from a fit that leaves peaks out, and under it the slope from a plain line fit.</p>
+  <div class="scroll"><table id="slopes"></table></div>
+  <h3>Two tones on 1/f noise</h3>
+  <p class="sub">The driver is 0.3 Hz and 0.5 Hz on noise of slope 1. The plot shows the driver in gold and the contrast of the clip in blue over 60 s.</p>
+  <div class="scroll"><table id="tones"></table></div>
+  <div class="big" id="tonesplot"></div>
+</section>
+
+<section>
+  <h2>Whole frame against its parts</h2>
+  <p class="sub">The whole-frame reading is the default. This check cuts the frame into a 3 × 3 grid and repeats the reading in each tile. Each cell gives the number of tiles that hold the 0.3 Hz peak, and <b>sync</b>, the agreement of its phase across tiles (1 when all tiles pulse together).</p>
+  <div class="scroll"><table id="regions"></table></div>
+</section>
+
+<section>
+  <h2>Limitations</h2>
+  <ul id="lims">
+    <li>Each cell comes from one clip of one style and one random seed.</li>
+    <li>Share of variance depends on how far the property was moved, and the five properties were moved by different relative amounts.</li>
+    <li>Flow is computed on an image reduced to 192 pixels on the long side.</li>
+    <li>The peak test assumes a straight 1/f part between 0.05 and 5 Hz.</li>
+    <li>A 16 s clip is fitted from 0.19 Hz upward, since the slope band starts at three cycles per clip.</li>
+  </ul>
+</section>
+</div>
+<script>
+/*DATA*/
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "html") e.innerHTML = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(c => e.appendChild(c));
+  return e;
+}
+function sv(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+const fmt = (v, d) => (v == null || !isFinite(v)) ? "n/a" : v.toFixed(d == null ? 2 : d);
+
+// ---- heat table
+(function () {
+  const t = document.getElementById("heat");
+  const fams = []; DATA.meas.forEach(m => { const l = fams[fams.length - 1]; if (l && l[0] === m[2]) l[1]++; else fams.push([m[2], 1]); });
+  const fr = el("tr", { class: "fam" }, [el("th")]); fams.forEach(f => fr.appendChild(el("th", { colspan: f[1], text: f[0] })));
+  const hr = el("tr", {}, [el("th", { text: "Driven at 0.3 Hz" })]); DATA.meas.forEach(m => hr.appendChild(el("th", { text: m[1] })));
+  t.appendChild(el("thead", {}, [fr, hr]));
+  const tb = el("tbody"); t.appendChild(tb);
+  DATA.sens.forEach(s => {
+    const tr = el("tr", {}, [el("td", { html: s.label + "<small>" + s.how + "</small>" })]);
+    s.cells.forEach(c => {
+      const td = el("td", { class: "c " + (c.present ? "on" : "off"), text: Math.round(100 * c.share) + "%" });
+      if (c.present) td.style.background = "rgba(127,211,216," + (0.10 + 0.55 * c.share).toFixed(2) + ")";
+      td.title = "share " + fmt(c.share) + (c.present ? ", peak " + fmt(c.db, 1) + " dB over the 1/f part" : ", no peak");
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+})();
+
+// ---- spectrum drawing
+function specSvg(series, opts) {
+  const W = opts.w || 240, H = opts.h || 86, L = 4, R = 4, T = 4, B = 14;
+  const f0 = Math.log10(0.03), f1 = Math.log10(11);
+  let lo = Infinity, hi = -Infinity;
+  series.forEach(s => s.db.forEach((d, i) => { if (s.f[i] >= 0.03) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }));
+  lo = Math.max(lo, hi - 70);
+  const X = f => L + (Math.log10(f) - f0) / (f1 - f0) * (W - L - R), Y = d => T + (hi - Math.max(d, lo)) / (hi - lo) * (H - T - B);
+  const g = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.label || "spectrum" });
+  [0.1, 1, 10].forEach(f => { g.appendChild(sv("line", { x1: X(f), x2: X(f), y1: T, y2: H - B, stroke: "#1f3034" })); const t = sv("text", { x: X(f), y: H - 3, "text-anchor": "middle" }); t.textContent = f + " Hz"; g.appendChild(t); });
+  (opts.marks || []).forEach(f => g.appendChild(sv("line", { x1: X(f), x2: X(f), y1: T, y2: H - B, stroke: "#f2b84b", "stroke-dasharray": "3 3", "stroke-width": 1 })));
+  series.forEach(s => {
+    if (s.fit && isFinite(s.fit.beta)) {
+      const a = s.fit.band[0], b = s.fit.band[1], y = f => 10 * (s.fit.offset - s.fit.beta * Math.log10(f)) + (s.shift || 0);
+      g.appendChild(sv("line", { x1: X(a), y1: Y(y(a)), x2: X(b), y2: Y(y(b)), stroke: s.fitColor || "#8ea4a3", "stroke-width": 1, "stroke-dasharray": s.fitDash || "" }));
+    }
+    let d = ""; s.f.forEach((f, i) => { if (f >= 0.03) d += (d ? "L" : "M") + X(f).toFixed(1) + " " + Y(s.db[i]).toFixed(1); });
+    g.appendChild(sv("path", { d: d, fill: "none", stroke: s.color, "stroke-width": 1.4, "stroke-linejoin": "round" }));
+  });
+  return g;
+}
+
+// ---- clip cards
+(function () {
+  const box = document.getElementById("cards");
+  const pick = [["luminance", "brightness"], ["spatial_std", "contrast"], ["frame_diff", "frame change"], ["flow_mag_mean", "flow speed"]];
+  DATA.sens.forEach(s => {
+    const sp = DATA.spectra["sens__" + s.key]; if (!sp) return;
+    const v = el("video", { src: "clips/sens__" + s.key + ".mp4", muted: "", loop: "", playsinline: "", preload: "metadata", controls: "" });
+    const minis = el("div", { class: "minis" });
+    pick.forEach(p => {
+      const d = sp[p[0]], a = d.r.asked[0];
+      const head = el("div", { class: "t" }, [el("span", { text: p[1] }), el(a && a.present ? "b" : "span", { text: a && a.present ? Math.round(100 * a.share) + "% at 0.3 Hz" : "no peak" })]);
+      minis.appendChild(el("div", { class: "mini" }, [head, specSvg([{ f: d.f, db: d.db, color: "#7fd3d8", fit: { beta: d.r.beta, offset: d.r.offset, band: d.r.band } }], { marks: [0.3], label: p[1] + " spectrum, " + s.label })]));
+    });
+    box.appendChild(el("div", { class: "card" }, [v, el("div", { class: "cap" }, [el("b", { text: s.label }), el("span", { text: s.how })]), minis]));
+  });
+})();
+
+// ---- slopes
+(function () {
+  const t = document.getElementById("slopes");
+  const durs = [16, 60], sms = ["periodogram", "welch", "multitaper"];
+  const h1 = el("tr", { class: "fam" }, [el("th"), el("th")]); durs.forEach(d => h1.appendChild(el("th", { colspan: 3, text: d + " s of the clip" })));
+  const h2 = el("tr", {}, [el("th", { text: "Slope asked" }), el("th", { html: "Driver<small>60 s</small>" })]); durs.forEach(() => sms.forEach(m => h2.appendChild(el("th", { text: m }))));
+  t.appendChild(el("thead", {}, [h1, h2]));
+  const tb = el("tbody"); t.appendChild(tb);
+  [0, 1, 2].forEach(b => {
+    const c = DATA.tech["tech__noise_b" + b]; if (!c) return;
+    const m = c.methods, tr = el("tr", {}, [el("td", { text: "β = " + b }), el("td", { text: fmt(m["driver|60"].beta) })]);
+    durs.forEach(d => sms.forEach(s => tr.appendChild(el("td", { html: fmt(m["spatial_std|" + d + "|" + s + "|robust"].beta) + "<small>" + fmt(m["spatial_std|" + d + "|" + s + "|linear"].beta) + "</small>" }))));
+    tb.appendChild(tr);
+  });
+})();
+
+// ---- tones
+(function () {
+  const c = DATA.tech["tech__tonesnoise"]; if (!c) return;
+  const t = document.getElementById("tones"), m = c.methods;
+  t.appendChild(el("thead", {}, [el("tr", {}, ["Series", "Length", "0.3 Hz", "0.5 Hz", "Other peaks", "Slope, peaks left out", "Slope, plain fit"].map(x => el("th", { text: x })))]));
+  const tb = el("tbody"); t.appendChild(tb);
+  const found = a => a.present ? '<span class="yes">found at ' + fmt(a.found_hz, 3) + "</span>" : '<span class="no">not found</span>';
+  [["driver", "Driver"], ["spatial_std", "Contrast of the clip"], ["frame_diff", "Frame change of the clip"]].forEach(k => [16, 60].forEach(d => {
+    const rob = k[0] === "driver" ? m["driver|" + d] : m[k[0] + "|" + d + "|multitaper|robust"], lin = k[0] === "driver" ? null : m[k[0] + "|" + d + "|multitaper|linear"];
+    const ex = rob.extra.map(e => fmt(e.hz, 2) + " Hz" + (e.relation ? " (" + e.relation + ")" : "")).join(", ") || "none";
+    tb.appendChild(el("tr", {}, [el("td", { text: k[1] }), el("td", { text: d + " s" }), el("td", { html: found(rob.asked[0]) }), el("td", { html: found(rob.asked[1]) }), el("td", { text: ex }), el("td", { text: fmt(rob.beta) }), el("td", { text: lin ? fmt(lin.beta) : "" })]));
+  }));
+  const sp = DATA.spectra["tech__tonesnoise"];
+  if (sp && sp.driver) {
+    const off = Math.max.apply(null, sp.spatial_std.db) - Math.max.apply(null, sp.driver.db);
+    const drv = { f: sp.driver.f, db: sp.driver.db.map(x => x + off), color: "#f2b84b" };
+    const clip = { f: sp.spatial_std.f, db: sp.spatial_std.db, color: "#7fd3d8", fit: { beta: sp.spatial_std.r.beta, offset: sp.spatial_std.r.offset, band: sp.spatial_std.r.band } };
+    document.getElementById("tonesplot").appendChild(specSvg([drv, clip], { w: 720, h: 220, marks: [0.3, 0.5], label: "driver and clip spectra, two tones on 1/f noise" }));
+  }
+})();
+
+// ---- regions
+(function () {
+  const t = document.getElementById("regions"), ms = [["luminance", "brightness"], ["contrast", "contrast"], ["frame_diff", "frame change"], ["flow_mag", "flow speed"]];
+  const h = el("tr", {}, [el("th", { text: "Driven at 0.3 Hz" })]); ms.forEach(m => h.appendChild(el("th", { html: m[1] + "<small>tiles with the peak · sync · slope frame / tiles</small>" })));
+  t.appendChild(el("thead", {}, [h]));
+  const tb = el("tbody"); t.appendChild(tb);
+  DATA.sens.forEach(s => {
+    const rows = DATA.regions["sens__" + s.key]; if (!rows) return;
+    const tr = el("tr", {}, [el("td", { text: s.label })]);
+    ms.forEach(m => {
+      const x = rows.find(q => q.measure === m[0]), n = Math.round(x["at_0.3.regions"] * x.n_regions);
+      const a = (x["at_0.3.frame"] || n > 0) ? '<span class="yes">' + n + " of " + x.n_regions + "</span> · " + fmt(x["at_0.3.sync"]) : '<span class="no">none</span>';
+      tr.appendChild(el("td", { html: a + "<small>β " + fmt(x.beta_frame) + " / " + fmt(x.beta_regions_median) + " ± " + fmt(x.beta_regions_sd) + "</small>" }));
+    });
+    tb.appendChild(tr);
+  });
+})();
+
+// play the clips that are on screen
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.25 });
+document.querySelectorAll("video").forEach(v => io.observe(v));
+</script>
+</body>
+</html>

@@ -1,0 +1,2011 @@
+{
+ "name": "ladder_fast",
+ "participant": "01",
+ "seed": 12592,
+ "refresh_hz": 60.0,
+ "size": [
+  960,
+  540
+ ],
+ "iti_s": 2.5,
+ "shuffle": true,
+ "break_every": 18,
+ "break_text": "{done} of {total} trials done. Take a short break.",
+ "intro": "Images will appear for a few seconds at a time: a disk, a moving pattern, or a natural scene. Some flicker or move quickly.\n\nKeep your eyes on the red cross in the centre the whole time. Blink between trials.",
+ "blocks": [
+  {
+   "label": "light_disk_3Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     3.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 3.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 3.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 3.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 3.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_3Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     3.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "trees"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_fire.mp4",
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4"
+    ],
+    "starts": [
+     442,
+     552,
+     231
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 3.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_4Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     4.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 4.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 4.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 4.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 4.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_4Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     4.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "grass"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4",
+     "stimuli/plain_grass.mp4"
+    ],
+    "starts": [
+     327,
+     194,
+     418
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 4.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     5.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 5.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 5.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 5.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 5.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     5.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "fire"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_trees.mp4",
+     "stimuli/plain_grass.mp4",
+     "stimuli/plain_fire.mp4"
+    ],
+    "starts": [
+     268,
+     638,
+     1026
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 5.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_6Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     6.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 6.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 6.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 6.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 6.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_6Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     6.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "water"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_grass.mp4",
+     "stimuli/plain_fire.mp4",
+     "stimuli/plain_water.mp4"
+    ],
+    "starts": [
+     851,
+     8,
+     55
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 6.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_7.5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 7.5,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 7.5,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 7.5,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 7.5,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_7.5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "trees"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_fire.mp4",
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4"
+    ],
+    "starts": [
+     941,
+     661,
+     76
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 7.5,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_10Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 10.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 10.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 10.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 10.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_10Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "grass"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4",
+     "stimuli/plain_grass.mp4"
+    ],
+    "starts": [
+     920,
+     384,
+     846
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 10.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_12Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 12.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 12.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 12.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 12.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_12Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "fire"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_trees.mp4",
+     "stimuli/plain_grass.mp4",
+     "stimuli/plain_fire.mp4"
+    ],
+    "starts": [
+     578,
+     133,
+     490
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 12.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_15Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     15.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 15.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 15.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 15.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 15.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_15Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     15.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "water"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_grass.mp4",
+     "stimuli/plain_fire.mp4",
+     "stimuli/plain_water.mp4"
+    ],
+    "starts": [
+     564,
+     945,
+     755
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 15.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_20Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     20.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 20.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 20.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 20.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 20.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_20Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     20.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 20.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 20.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 20.0,
+     "scene": "trees"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_fire.mp4",
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4"
+    ],
+    "starts": [
+     998,
+     697,
+     836
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 20.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "light_disk_30Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     30.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 30.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 30.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "disk",
+     "freq_hz": 30.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 30.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   }
+  },
+  {
+   "label": "light_scene_30Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     30.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 30.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 30.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 30.0,
+     "scene": "grass"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/plain_water.mp4",
+     "stimuli/plain_trees.mp4",
+     "stimuli/plain_grass.mp4"
+    ],
+    "starts": [
+     141,
+     1000,
+     742
+    ],
+    "hold": 1,
+    "overlay": {
+     "freq_hz": 30.0,
+     "depth": 0.4,
+     "color": "black",
+     "phase_rad": 1.5707963267948966
+    }
+   }
+  },
+  {
+   "label": "motion_texture_3Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     3.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 3.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 3.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 3.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 3.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_3Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     3.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 3.0,
+     "scene": "grass"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_water_3Hz.mp4",
+     "stimuli/motion_trees_3Hz.mp4",
+     "stimuli/motion_grass_3Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_4Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     4.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 4.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 4.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 4.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 4.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_4Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     4.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 4.0,
+     "scene": "fire"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_trees_4Hz.mp4",
+     "stimuli/motion_grass_4Hz.mp4",
+     "stimuli/motion_fire_4Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     5.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 5.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 5.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 5.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 5.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     5.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 5.0,
+     "scene": "water"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_grass_5Hz.mp4",
+     "stimuli/motion_fire_5Hz.mp4",
+     "stimuli/motion_water_5Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_6Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     6.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 6.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 6.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 6.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 6.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_6Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     6.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 6.0,
+     "scene": "trees"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_fire_6Hz.mp4",
+     "stimuli/motion_water_6Hz.mp4",
+     "stimuli/motion_trees_6Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_7.5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 7.5,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 7.5,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 7.5,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 7.5,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_7.5Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "grass"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_water_7.5Hz.mp4",
+     "stimuli/motion_trees_7.5Hz.mp4",
+     "stimuli/motion_grass_7.5Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_10Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 10.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 10.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 10.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 10.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_10Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "trees"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "fire"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_trees_10Hz.mp4",
+     "stimuli/motion_grass_10Hz.mp4",
+     "stimuli/motion_fire_10Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_12Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 12.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 12.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 12.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 12.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_12Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "grass"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "water"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_grass_12Hz.mp4",
+     "stimuli/motion_fire_12Hz.mp4",
+     "stimuli/motion_water_12Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "motion_texture_15Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     15.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 15.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 15.0,
+     "scene": null
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "texture",
+     "freq_hz": 15.0,
+     "scene": null
+    }
+   ],
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 15.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   }
+  },
+  {
+   "label": "motion_scene_15Hz",
+   "part": "ladder_fast",
+   "duration_s": 12.0,
+   "repeats": 3,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     15.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "fire"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "water"
+    },
+    {
+     "tier": "fast",
+     "prop": "motion",
+     "source": "scene",
+     "freq_hz": 15.0,
+     "scene": "trees"
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/motion_fire_15Hz.mp4",
+     "stimuli/motion_water_15Hz.mp4",
+     "stimuli/motion_trees_15Hz.mp4"
+    ],
+    "starts": [
+     0,
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  }
+ ],
+ "notes": {
+  "n_trials": 108,
+  "scenes": {
+   "fire": [
+    "fire",
+    "log_closeup"
+   ],
+   "water": [
+    "water",
+    "turquoise_lagoon"
+   ],
+   "trees": [
+    "trees",
+    "leaf_closeup"
+   ],
+   "grass": [
+    "grass",
+    "meadow"
+   ]
+  },
+  "light_depth": 0.4,
+  "speed_depth": 0.8,
+  "drift_speed": 0.1
+ }
+}

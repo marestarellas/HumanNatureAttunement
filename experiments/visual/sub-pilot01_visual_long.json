@@ -1,0 +1,2651 @@
+{
+ "name": "visual_long",
+ "participant": "pilot01",
+ "refresh_hz": 120.0,
+ "size": [
+  960,
+  540
+ ],
+ "iti_s": 2.5,
+ "shuffle": false,
+ "blocks": [
+  {
+   "label": "rest_closed",
+   "part": "rest",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "end_audio": "stimuli/beep.wav",
+   "text": "Rest with your eyes closed for one minute.\n\nA tone will tell you when to open them."
+  },
+  {
+   "label": "rest_open",
+   "part": "rest",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Rest with your eyes open on the red cross for one minute."
+  },
+  {
+   "label": "texture_imageTag_7.5Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 7.5,
+    "x": 1,
+    "seed": 200,
+    "method": "pulse",
+    "src_seed": 0,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_7.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "text": "A grey pattern will drift for about forty seconds.\n\nKeep your eyes on the red cross.\n\nAfter it, answer five short questions with the mouse."
+  },
+  {
+   "label": "sea_motionTag_12Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 1,
+    "seed": 320,
+    "scene": "sea",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/sea_motionTag_12Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "text": "A nature scene will play for about forty seconds.\n\nKeep your eyes on the red cross.\n\nAfter it, answer five short questions with the mouse."
+  },
+  {
+   "label": "texture_imageTag_12Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 12.0,
+    "x": 1,
+    "seed": 202,
+    "method": "pulse",
+    "src_seed": 0,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_12Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "sea_motionTag_10Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 3,
+    "seed": 323,
+    "scene": "sea",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/sea_motionTag_10Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "woodfire_motionTag_12Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 3,
+    "seed": 333,
+    "scene": "woodfire",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/woodfire_motionTag_12Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "disk_7.5Hz_x3",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 7.5,
+    "x": 3,
+    "seed": 101,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_7.5Hz_x3.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   },
+   "text": "A disk will change in brightness for about forty seconds.\n\nKeep your eyes on the red cross."
+  },
+  {
+   "label": "slate_imageTag_12Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 12.0,
+    "x": 3,
+    "seed": 311,
+    "scene": "slate",
+    "method": "glints",
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slate_imageTag_12Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "disk_10Hz_x1",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 10.0,
+    "x": 1,
+    "seed": 102,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_10Hz_x1.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "sea_motionTag_17.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 3,
+    "seed": 321,
+    "scene": "sea",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/sea_motionTag_17.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_imageTag_17.5Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 17.5,
+    "x": 3,
+    "seed": 207,
+    "method": "pulse",
+    "src_seed": 1,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_17.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_7.5Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 1,
+    "seed": 208,
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_7.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "slate_motionTag_7.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 3,
+    "seed": 313,
+    "scene": "slate",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slate_motionTag_7.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "granite_imageTag_10Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 10.0,
+    "x": 3,
+    "seed": 301,
+    "scene": "granite",
+    "method": "shimmer",
+    "src_seed": 1,
+    "depth_tag": 0.7,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/granite_imageTag_10Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "text": "Part 2 of 4.\n\nTake a short break, then press space to go on."
+  },
+  {
+   "label": "texture_motionTag_12Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 3,
+    "seed": 214,
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_12Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "tree_below_motionTag_7.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 3,
+    "seed": 341,
+    "scene": "tree_below",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/tree_below_motionTag_7.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_12Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 1,
+    "seed": 210,
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_12Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "woodfire_motionTag_10Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 1,
+    "seed": 332,
+    "scene": "woodfire",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/woodfire_motionTag_10Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_imageTag_7.5Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 7.5,
+    "x": 3,
+    "seed": 204,
+    "method": "pulse",
+    "src_seed": 0,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_7.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "leaf_imageTag_17.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 17.5,
+    "x": 3,
+    "seed": 351,
+    "scene": "leaf",
+    "method": "light",
+    "src_seed": 0,
+    "depth_tag": 0.35,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/leaf_imageTag_17.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "disk_10Hz_x3",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 10.0,
+    "x": 3,
+    "seed": 103,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_10Hz_x3.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "disk_7.5Hz_x1",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 7.5,
+    "x": 1,
+    "seed": 100,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_7.5Hz_x1.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "texture_motionTag_10Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 1,
+    "seed": 209,
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_10Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "granite_motionTag_12Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 1,
+    "seed": 302,
+    "scene": "granite",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/granite_motionTag_12Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "tree_below_motionTag_17.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 1,
+    "seed": 340,
+    "scene": "tree_below",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/tree_below_motionTag_17.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_17.5Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 1,
+    "seed": 211,
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_17.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "text": "Part 3 of 4.\n\nTake a short break, then press space to go on."
+  },
+  {
+   "label": "woodfire_imageTag_7.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 7.5,
+    "x": 3,
+    "seed": 331,
+    "scene": "woodfire",
+    "method": "pulse",
+    "src_seed": 0,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/woodfire_imageTag_7.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "woodfire_imageTag_17.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 17.5,
+    "x": 1,
+    "seed": 330,
+    "scene": "woodfire",
+    "method": "pulse",
+    "src_seed": 1,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/woodfire_imageTag_17.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "disk_12Hz_x3",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 12.0,
+    "x": 3,
+    "seed": 105,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_12Hz_x3.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "leaf_motionTag_10Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 3,
+    "seed": 353,
+    "scene": "leaf",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/leaf_motionTag_10Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "granite_motionTag_17.5Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 3,
+    "seed": 303,
+    "scene": "granite",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/granite_motionTag_17.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_imageTag_10Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 10.0,
+    "x": 1,
+    "seed": 201,
+    "method": "pulse",
+    "src_seed": 1,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_10Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "texture_imageTag_10Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 10.0,
+    "x": 3,
+    "seed": 205,
+    "method": "pulse",
+    "src_seed": 1,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_10Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "leaf_motionTag_7.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 1,
+    "seed": 352,
+    "scene": "leaf",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/leaf_motionTag_7.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_17.5Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 3,
+    "seed": 215,
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_17.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "disk_17.5Hz_x1",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 17.5,
+    "x": 1,
+    "seed": 106,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_17.5Hz_x1.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "leaf_imageTag_12Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 12.0,
+    "x": 1,
+    "seed": 350,
+    "scene": "leaf",
+    "method": "light",
+    "src_seed": 1,
+    "depth_tag": 0.35,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/leaf_imageTag_12Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_imageTag_17.5Hz_x1",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 17.5,
+    "x": 1,
+    "seed": 203,
+    "method": "pulse",
+    "src_seed": 1,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_17.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "text": "Part 4 of 4.\n\nTake a short break, then press space to go on."
+  },
+  {
+   "label": "slate_imageTag_10Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 10.0,
+    "x": 1,
+    "seed": 310,
+    "scene": "slate",
+    "method": "glints",
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slate_imageTag_10Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_10Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 3,
+    "seed": 213,
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_10Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  },
+  {
+   "label": "disk_12Hz_x1",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 12.0,
+    "x": 1,
+    "seed": 104,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_12Hz_x1.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "granite_imageTag_7.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "image",
+    "f": 7.5,
+    "x": 1,
+    "seed": 300,
+    "scene": "granite",
+    "method": "shimmer",
+    "src_seed": 0,
+    "depth_tag": 0.7,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/granite_imageTag_7.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "tree_below_motionTag_10Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 10.0,
+    "x": 1,
+    "seed": 342,
+    "scene": "tree_below",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/tree_below_motionTag_10Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "disk_17.5Hz_x3",
+   "part": "disk",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "disk",
+    "tag_kind": "light",
+    "f": 17.5,
+    "x": 3,
+    "seed": 107,
+    "depth_tag": 0.25,
+    "depth_slope": 0.3,
+    "slope_prop": "brightness"
+   },
+   "paradigm": {
+    "kind": "series",
+    "file": "stimuli/disk_17.5Hz_x3.npy",
+    "hold": 1,
+    "radius_frac": 0.4
+   }
+  },
+  {
+   "label": "tree_below_motionTag_12Hz_x3",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 12.0,
+    "x": 3,
+    "seed": 343,
+    "scene": "tree_below",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/tree_below_motionTag_12Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "slate_motionTag_17.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 17.5,
+    "x": 1,
+    "seed": 312,
+    "scene": "slate",
+    "method": null,
+    "src_seed": 1,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slate_motionTag_17.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_motionTag_7.5Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 3,
+    "seed": 212,
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_motionTag_7.5Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "sea_motionTag_7.5Hz_x1",
+   "part": "scene",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "scene",
+    "tag_kind": "motion",
+    "f": 7.5,
+    "x": 1,
+    "seed": 322,
+    "scene": "sea",
+    "method": null,
+    "src_seed": 0,
+    "depth_tag": 0.8,
+    "slope_prop": "brightness",
+    "depth_slope": 0.3
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/sea_motionTag_7.5Hz_x1.mp4",
+    "start": 0,
+    "hold": 1
+   },
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ]
+  },
+  {
+   "label": "texture_imageTag_12Hz_x3",
+   "part": "texture",
+   "duration_s": 41.0,
+   "repeats": 1,
+   "prompt": false,
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": {
+    "kind": "texture",
+    "tag_kind": "image",
+    "f": 12.0,
+    "x": 3,
+    "seed": 206,
+    "method": "pulse",
+    "src_seed": 0,
+    "depth_tag": 0.06,
+    "slope_prop": "speed",
+    "depth_slope": 0.8
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/texture_imageTag_12Hz_x3.mp4",
+    "start": 0,
+    "hold": 1
+   }
+  }
+ ],
+ "intro": "Vision, about 45 minutes.\n\nKeep your eyes on the red cross throughout."
+}

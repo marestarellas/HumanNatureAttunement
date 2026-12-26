@@ -1,0 +1,1281 @@
+{
+ "name": "nat_tag41",
+ "participant": "pilot01",
+ "seed": 41,
+ "refresh_hz": 120.0,
+ "size": [
+  960,
+  540
+ ],
+ "iti_s": 2.5,
+ "shuffle": true,
+ "break_every": 8,
+ "break_text": "{done} of {total} scenes done. Take a short break.",
+ "intro": "Natural scenes will appear for about forty seconds at a time.\n\nKeep your eyes on the red cross in the centre while the scene plays, and blink normally.\n\nAfter each scene, answer five short questions with the mouse.",
+ "blocks": [
+  {
+   "label": "nat41_granite_shimmer_7.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/granite_shimmer_7.5Hz_r0.mp4",
+     "stimuli/nat41/granite_shimmer_7.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_granite_shimmer_10Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/granite_shimmer_10Hz_r0.mp4",
+     "stimuli/nat41/granite_shimmer_10Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_granite_shimmer_12Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/granite_shimmer_12Hz_r0.mp4",
+     "stimuli/nat41/granite_shimmer_12Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_granite_shimmer_17.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "shimmer",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "granite_ripples",
+     "pair": "granite_shimmer",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/granite_shimmer_17.5Hz_r0.mp4",
+     "stimuli/nat41/granite_shimmer_17.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_slate_glints_7.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/slate_glints_7.5Hz_r0.mp4",
+     "stimuli/nat41/slate_glints_7.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_slate_glints_10Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/slate_glints_10Hz_r0.mp4",
+     "stimuli/nat41/slate_glints_10Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_slate_glints_12Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/slate_glints_12Hz_r0.mp4",
+     "stimuli/nat41/slate_glints_12Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_slate_glints_17.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "glints",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "slate_film",
+     "pair": "slate_glints",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/slate_glints_17.5Hz_r0.mp4",
+     "stimuli/nat41/slate_glints_17.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_woodfire_pulse_7.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/woodfire_pulse_7.5Hz_r0.mp4",
+     "stimuli/nat41/woodfire_pulse_7.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_woodfire_pulse_10Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/woodfire_pulse_10Hz_r0.mp4",
+     "stimuli/nat41/woodfire_pulse_10Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_woodfire_pulse_12Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/woodfire_pulse_12Hz_r0.mp4",
+     "stimuli/nat41/woodfire_pulse_12Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_woodfire_pulse_17.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "pulse",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "woodfire",
+     "pair": "woodfire_pulse",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/woodfire_pulse_17.5Hz_r0.mp4",
+     "stimuli/nat41/woodfire_pulse_17.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_leaf_light_7.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     7.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 7.5,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/leaf_light_7.5Hz_r0.mp4",
+     "stimuli/nat41/leaf_light_7.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_leaf_light_10Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     10.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 10.0,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/leaf_light_10Hz_r0.mp4",
+     "stimuli/nat41/leaf_light_10Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_leaf_light_12Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     12.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 12.0,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/leaf_light_12Hz_r0.mp4",
+     "stimuli/nat41/leaf_light_12Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "label": "nat41_leaf_light_17.5Hz",
+   "part": "nat_tag",
+   "duration_s": 41.0,
+   "repeats": 2,
+   "prompt": false,
+   "rate": [
+    {
+     "key": "naturalness",
+     "question": "How natural did the scene look?",
+     "low": "Artificial",
+     "high": "Fully natural"
+    },
+    {
+     "key": "absorption",
+     "question": "How absorbed were you in the scene?",
+     "low": "Not at all",
+     "high": "Completely"
+    },
+    {
+     "key": "pleasantness",
+     "question": "How pleasant was it to watch?",
+     "low": "Unpleasant",
+     "high": "Very pleasant"
+    },
+    {
+     "key": "calm",
+     "question": "How did you feel while watching?",
+     "low": "Very calm",
+     "high": "Very activated"
+    },
+    {
+     "key": "mind_wandering",
+     "question": "Where was your mind while watching?",
+     "low": "On the scene",
+     "high": "Elsewhere"
+    }
+   ],
+   "tags": {
+    "freqs_hz": [
+     17.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "cond": [
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 0
+    },
+    {
+     "tier": "fast",
+     "prop": "light",
+     "source": "scene",
+     "freq_hz": 17.5,
+     "scene": "leaf_closeup",
+     "pair": "leaf_light",
+     "seed": 1
+    }
+   ],
+   "paradigm": {
+    "kind": "clip",
+    "files": [
+     "stimuli/nat41/leaf_light_17.5Hz_r0.mp4",
+     "stimuli/nat41/leaf_light_17.5Hz_r1.mp4"
+    ],
+    "starts": [
+     0,
+     0
+    ],
+    "hold": 1
+   }
+  }
+ ]
+}

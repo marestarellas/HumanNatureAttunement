@@ -1,0 +1,575 @@
+{
+ "name": "ladder_slow",
+ "participant": "01",
+ "seed": 12592,
+ "refresh_hz": 60.0,
+ "size": [
+  960,
+  540
+ ],
+ "iti_s": 2.5,
+ "shuffle": true,
+ "intro": "Each trial lasts one minute. Press space when you are ready for the next one.",
+ "blocks": [
+  {
+   "label": "slow_light_disk_0.1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the disk for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.1
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 0.1,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "disk",
+    "freq_hz": 0.1,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_texture_0.1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the pattern for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.1
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 0.1,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "texture",
+    "freq_hz": 0.1,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_scene_0.1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.1
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_trees_light_0.1Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "scene",
+    "freq_hz": 0.1,
+    "scene": "trees",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_scene_0.1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.1
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_sky_motion_0.1Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "scene",
+    "freq_hz": 0.1,
+    "scene": "sky",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_disk_0.25Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the disk for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.25
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 0.25,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "disk",
+    "freq_hz": 0.25,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_texture_0.25Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the pattern for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.25
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 0.25,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "texture",
+    "freq_hz": 0.25,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_scene_0.25Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.25
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_sky_light_0.25Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "scene",
+    "freq_hz": 0.25,
+    "scene": "sky",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_scene_0.25Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.25
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_grass_motion_0.25Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "scene",
+    "freq_hz": 0.25,
+    "scene": "grass",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_disk_0.5Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the disk for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 0.5,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "disk",
+    "freq_hz": 0.5,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_texture_0.5Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the pattern for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 0.5,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "texture",
+    "freq_hz": 0.5,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_scene_0.5Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_grass_light_0.5Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "scene",
+    "freq_hz": 0.5,
+    "scene": "grass",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_scene_0.5Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     0.5
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_trees_motion_0.5Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "scene",
+    "freq_hz": 0.5,
+    "scene": "trees",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_disk_1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the disk for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     1.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "size": [
+     960,
+     540
+    ],
+    "refresh_hz": 60.0,
+    "background": 0.0,
+    "linear": false,
+    "fixation": true,
+    "target": {
+     "freq_hz": 1.0,
+     "phase_rad": 1.5707963267948966,
+     "waveform": "sine",
+     "mean": 0.6400000000000001,
+     "depth": 0.32000000000000006,
+     "duty": 0.5
+    },
+    "shape": "disk",
+    "radius_frac": 0.45,
+    "kind": "flicker"
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "disk",
+    "freq_hz": 1.0,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_texture_1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the pattern for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     1.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "drift",
+    "freq_hz": 1.0,
+    "speed": 0.1,
+    "depth": 0.8,
+    "phase_rad": 1.5707963267948966,
+    "seed": 592,
+    "beta": 2.0,
+    "contrast": 0.36
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "texture",
+    "freq_hz": 1.0,
+    "scene": null,
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_light_scene_1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     1.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_trees_light_1Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "light",
+    "source": "scene",
+    "freq_hz": 1.0,
+    "scene": "trees",
+    "paced": false
+   }
+  },
+  {
+   "label": "slow_motion_scene_1Hz",
+   "part": "ladder_slow",
+   "duration_s": 60.0,
+   "repeats": 1,
+   "text": "Watch the scene for one minute. Keep your eyes on the red cross. Breathe as you like.",
+   "tags": {
+    "freqs_hz": [
+     1.0
+    ],
+    "phases_rad": [
+     1.5707963267948966
+    ]
+   },
+   "paradigm": {
+    "kind": "clip",
+    "file": "stimuli/slow_sky_motion_1Hz.mp4",
+    "start": 0,
+    "hold": 2
+   },
+   "cond": {
+    "tier": "slow",
+    "prop": "motion",
+    "source": "scene",
+    "freq_hz": 1.0,
+    "scene": "sky",
+    "paced": false
+   }
+  }
+ ],
+ "notes": {
+  "n_trials": 16,
+  "scenes": {
+   "grass": [
+    "grass",
+    "meadow"
+   ],
+   "trees": [
+    "trees",
+    "birch_grove"
+   ],
+   "sky": [
+    "sky",
+    "cumulus"
+   ]
+  },
+  "paced": false,
+  "light_depth": 0.3,
+  "wind_depth": 0.6
+ }
+}
